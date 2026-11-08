@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Journal club: a taxonomy of agentic graphics, streaming video diffusion with Wave Forcing, and cognitive symbionts for augmented human intelligence.">
+    <meta name="keywords" content="agentic computer graphics, LLM agents, streaming video generation, video diffusion, Wave Forcing, cognitive symbionts, AI-augmented human intelligence, wearable AI, long-term memory">
+    <meta name="author" content="Rudy van den Brink">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://www.brinkdatascience.com/blog/journal-club-week-45-2026/">
+
+    <meta property="og:title" content="Journal Club Week 45, 2026">
+    <meta property="og:description" content="Journal club: a taxonomy of agentic graphics, streaming video diffusion with Wave Forcing, and cognitive symbionts for augmented human intelligence.">
+    <meta property="og:image" content="https://raw.githubusercontent.com/rudyvdbrink/rudyvdbrink.github.io/refs/heads/main/static/images/logo.png">
+    <meta property="og:url" content="https://www.brinkdatascience.com/blog/journal-club-week-45-2026/">
+    <meta property="og:type" content="article">
+
+    <title>Journal Club Week 45, 2026 — Brink Data Science</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,700;1,400;1,700&family=Manrope:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="/static/css/global.css">
+    <link rel="stylesheet" href="/static/css/blog.css">
+    <link rel="icon" href="/static/images/logo_gray.png" type="image/png">
+
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-QK4YEWQVJJ"></script>
+    <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-QK4YEWQVJJ');
+    </script>
+
+    <!-- Structured Data -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BlogPosting",
+      "headline": "Journal Club Week 45, 2026",
+      "description": "Journal club: a taxonomy of agentic graphics, streaming video diffusion with Wave Forcing, and cognitive symbionts for augmented human intelligence.",
+      "author": {
+        "@type": "Person",
+        "name": "Rudy van den Brink"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "Brink Data Science",
+        "url": "https://www.brinkdatascience.com"
+      },
+      "datePublished": "2026-11-08",
+      "mainEntityOfPage": "https://www.brinkdatascience.com/blog/journal-club-week-45-2026/"
+    }
+    </script>
+</head>
+
+<body>
+    <div class="page-content">
+
+        <header id="banner">
+            <a href="/" class="wordmark" aria-label="Brink Data Science — home">
+                <span class="wordmark-brink">Brink</span>
+                <span class="wordmark-node" aria-hidden="true"></span>
+                <span class="wordmark-rest">Data Science</span>
+            </a>
+            <nav aria-label="Primary">
+                <a href="/#home" class="nav-link">Home</a>
+                <a href="/#portfolio" class="nav-link">Work</a>
+                <a href="/#contact" class="nav-link">Contact</a>
+                <a href="/blog/" class="nav-link active">Blog</a>
+                <a href="/publications/" class="nav-link">Publications</a>
+            </nav>
+            <a href="https://github.com/rudyvdbrink" target="_blank" rel="noopener" class="github-link" aria-label="GitHub">
+                <img src="/static/images/github_logo.png" alt="" class="github-logo">
+            </a>
+        </header>
+
+        <main class="blog-main">
+            <article class="post">
+                <div class="post-head">
+                    <p class="eyebrow">Journal club</p>
+                    <h1 class="post-title">Journal club <em>week 45</em>, 2026.</h1>
+                    <p class="post-meta">
+                        <span>November 8, 2026</span>
+                        <span class="meta-sep">/</span>
+                        <span>Rudy van den Brink</span>
+                        <span class="meta-sep">/</span>
+                        <span>~7 min read</span>
+                    </p>
+                </div>
+
+                <div class="prose">
+                    <p>This week's papers cover LLM agents that build and edit graphics, pipelined video diffusion for continuous streaming, and AI systems intended to stay with one person for years. The first two spend much of their effort on the system around the model: feedback loops and tools in one case, denoising schedules and GPU communication in the other.</p><p>The third shifts the target from task completion to what a person can do with long-term context and timely help. It also addresses privacy, examinations, and when an assistant should remain silent.</p>
+
+                    <h2>Advances in Agentic Computer Graphics</h2>
+
+                    <p><em>Hengyu Liu et al., arXiv, 2026.</em> <a href="https://arxiv.org/abs/2611.01860">arXiv:2611.01860</a></p>
+
+                    <p>The paper defines an agentic graphics system by three requirements: an LLM makes some action choices, those actions create or change content in a graphics environment, and feedback from execution or intermediate results affects later choices. This excludes one-shot SVG or CAD code generation and multi-step pipelines whose stages never respond to results. The proposed taxonomy has four parts. Specification covers task, inputs, and outputs. The base model covers LLM or VLM choice and training. The harness covers planning, updates, verification, and memory. Graphics interface and tooling covers actions, software, tools, resources, and representations. I found the separation of action type from representation useful: Python, a JSON scene description, a tool call, and a GUI click expose different editing operations, while pixels, meshes, scene graphs, and simulation state expose different evidence.</p><p>The second contribution is a literature agent that discovers papers, reads text and figures, attaches taxonomy labels with source evidence, and stores annotations for later runs. Using GPT-6 Astra with medium reasoning effort, followed by manual relevance checks, the authors assembled 350 papers from 2024 through September 2026. Structural checks catch missing fields and invalid labels, but the authors explicitly say these checks do not establish that a classification is right.</p><p>Several corpus results give a useful picture of the field. Visual observations appear in 77.0% of the 304 papers that use observations as feedback, and 58.2% combine observation types. Scene systems often patch individual objects, whereas CAD systems more often regenerate a program because modeling operations have dependencies. Reported use of local patching rises from 50.0% to 83.0% over the analyzed periods, and documentation or rules appear in 85.3% of records in the latest period. The application chapters cover 2D design, static and articulated 3D assets, scenes, simulation, and animation. The benchmark chapter separates artifact quality from the quality of interaction trajectories.</p>
+
+                    <h3>Relevance</h3>
+
+                    <p>This gives researchers a common way to compare systems that previously described similar planners, critics, and memories under different names. It also makes evaluation easier to discuss: a good render can hide invalid geometry or a poor sequence of edits. The saved evidence and versioned annotations could make a survey maintainable, provided people keep checking the agent's classifications rather than treating its structural validation as proof.</p>
+
+                    <h2>Wave Forcing: Towards Speed-of-Light Streaming Video Generation</h2>
+
+                    <p><em>Yijie Jin et al., arXiv, 2026.</em> <a href="https://arxiv.org/abs/2611.00859">arXiv:2611.00859</a></p>
+
+                    <p>Chunked autoregressive video diffusion normally finishes one chunk before starting the next. Under the clean-history cache used here, each chunk needs its denoising passes plus a separate store pass that writes clean K/V history, so even one-step sampling costs two forwards. WF instead runs a bounded wavefront: newer, noisier chunks attend to earlier, cleaner chunks while those predecessors are still being denoised. Attention remains causal across chunks and full within a chunk. Each denoising stage and the store stage owns a full model replica, producing one finished chunk per concurrent forward round after the pipeline fills, without dropping denoising updates.</p><p>The inference graph needs matching training. Stage 1 uses mixed-noise rollouts and distribution matching distillation. Stage 2 re-noises teacher chunks, adds an LPIPS term, and supplies motion and subject guidance before causal adaptation. Stage 3 trains on self-generated Rolling Forcing, WF, or Self Forcing histories. WaveRT then publishes K/V after each layer's projection and RoPE, overlaps transfers with local computation, and writes values directly into paged attention buffers. A profiled, pipelined VAE decoder handles the output path.</p><p>On Wan2.1-T2V-1.3B, five-step WF scores 81.64 VBench Total versus 81.15 for Rolling Forcing. Dynamic Degree rises from 51.39 to 94.44 on short videos and from 36.63 to 91.45 on 100-second videos, while subject preservation reaches 97.10 versus 92.75. Camera drift is 0.37 rather than 0.17, so the lowest drift stays with Rolling Forcing. The four-step system processes 147.6 DiT frames per second using eight H200 GPUs, or 134.8 when the full output path is timed; the corresponding single-GPU end-to-end figure is 19.06. With matched SageAttention and W8A8 settings, the authors report up to 2.53x the throughput of the faster Ulysses or Ring baseline across six model scales from 1.3B to 14B. Those scaling runs use dummy DiT weights with the VAE disabled, so they measure execution rather than output quality. Fixed-conditioning tests also leave prompt changes and input-to-visible-output latency untested.</p>
+
+                    <h3>Relevance</h3>
+
+                    <p>The paper shows why a faster sampler alone does not give continuous video: cache refreshes, cross-chunk dependencies, and decoding all sit between denoising and displayed frames. Treating conditioning, training, and runtime scheduling as one design produces high motion without the subject loss seen in Causal Forcing, whose long-video Dynamic Degree is 96.61 but whose subject preservation falls to 71.11. The remaining question for interactive use is responsiveness, since steady-state FPS does not measure how quickly a new prompt or camera command changes the video.</p>
+
+                    <h2>From Autonomous Agents to Cognitive Symbionts: Toward AI-Augmented Human Intelligence</h2>
+
+                    <p><em>Hao Fei, arXiv, 2026.</em> <a href="https://arxiv.org/abs/2611.05376">arXiv:2611.05376</a></p>
+
+                    <p>This is a perspective paper and proposes no new algorithm. It argues for evaluating personal AI by what a particular person can do with it, a change from scoring only what the model completes alone. Its six required properties are lifelong memory, embedded presence, real-time response, privacy, low-friction interaction, and proactivity. Its central concept is the cognitive gap, the difference between the knowledge and reasoning a person could bring to a situation and what they can access in working memory at that moment. Examples include forgetting a result during a meeting, losing an idea before recording it, and being unable to recall how one handled an earlier decision.</p><p>The design is organized as a loop. Wearables and digital traces supply first-person input; a personal record keeps context over several timescales; models of the situation and the person guide help; an intervention policy decides whether to act, speak, or stay silent; and outcomes update the record and policies. A personal runtime coordinates devices and continuity, while trust covers authorization, correction, privacy, and exit. The framework separates a person's own statements from inferred mental states, and it does not assume complete context or that unexpressed thoughts can be read.</p><p>The later chapters deal with consequences for other people. Private assistance can be invisible during examinations, interviews, negotiations, or ordinary conversations, and widespread use could pressure others to adopt it. Because the system is external and removable, the author proposes declared usage status, rules set by each setting, and verifiable abstention when assistance is disallowed. The research agenda calls for longitudinal evaluation of the augmented person, including benefit under partial context, interruption costs, errors in the personal model, and evidence that would contradict the proposal.</p>
+
+                    <h3>Relevance</h3>
+
+                    <p>The value of the paper is its organization of problems that are often studied separately: lifelong memory, wearable input, personalization, intervention timing, local computation, and consent. Its six properties also expose direct design conflicts, since proactive help can become interruption and a lifelong record enlarges the privacy risk. The proposed evaluation target gives a concrete alternative to task-completion benchmarks, but the case will depend on longitudinal evidence and on abstention mechanisms that other people can check.</p>
+
+                    <h2>Final notes</h2>
+
+                    <p>Two measurement details stayed with me. In the graphics corpus, a rendered image is only one kind of feedback, with geometry, runtime state, and simulation supplying checks that appearance misses. In the video experiments, Causal Forcing's high motion scores coincide with the subject leaving the frame and substantial camera drift. Both cases argue for evaluating the artifact and the process together.</p><p>The symbiont paper asks for a much longer evaluation horizon. I would prioritize evidence that the system can remain silent, delete or correct memories, distinguish inference from self-report, and show that it followed the rules of a setting. Those tests would tell me more than another demonstration of a wearable answering questions.</p>
+
+                    <div class="post-cta">
+                        <p>
+                            <strong>Want to talk through what this week's research means for your own
+                            projects?</strong> I help teams turn state-of-the-art machine learning into
+                            working systems.
+                        </p>
+                        <a href="https://app.youform.com/forms/iegl3uw3" class="btn btn-primary" target="_blank" rel="noopener">Get in touch</a>
+                    </div>
+
+                    <a href="/blog/" class="back-link">All posts</a>
+                </div>
+            </article>
+        </main>
+
+        <footer id="footer">
+            <p>&copy; 2022&ndash;2026 Rudy van den Brink. All rights reserved.</p>
+            <nav class="footer-nav" aria-label="Footer">
+                <a href="/blog/">Blog</a>
+                <a href="/publications/">Publications</a>
+            </nav>
+        </footer>
+
+    </div>
+
+    <script src="/static/js/blog.js"></script>
+</body>
+</html>
