@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Journal club notes on reliable System One decisions, tactile representations for dexterous robots, and stable-prefix streaming speech recognition.">
+    <meta name="keywords" content="machine learning journal club, System One models, decision reliability, tactile representation learning, dexterous manipulation, streaming ASR, stable-prefix decoding, multimodal robotics">
+    <meta name="author" content="Rudy van den Brink">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://www.brinkdatascience.com/blog/journal-club-week-46-2026/">
+
+    <meta property="og:title" content="Journal Club Week 46, 2026">
+    <meta property="og:description" content="Journal club notes on reliable System One decisions, tactile representations for dexterous robots, and stable-prefix streaming speech recognition.">
+    <meta property="og:image" content="https://raw.githubusercontent.com/rudyvdbrink/rudyvdbrink.github.io/refs/heads/main/static/images/logo.png">
+    <meta property="og:url" content="https://www.brinkdatascience.com/blog/journal-club-week-46-2026/">
+    <meta property="og:type" content="article">
+
+    <title>Journal Club Week 46, 2026 — Brink Data Science</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,700;1,400;1,700&family=Manrope:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="/static/css/global.css">
+    <link rel="stylesheet" href="/static/css/blog.css">
+    <link rel="icon" href="/static/images/logo_gray.png" type="image/png">
+
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-QK4YEWQVJJ"></script>
+    <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-QK4YEWQVJJ');
+    </script>
+
+    <!-- Structured Data -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BlogPosting",
+      "headline": "Journal Club Week 46, 2026",
+      "description": "Journal club notes on reliable System One decisions, tactile representations for dexterous robots, and stable-prefix streaming speech recognition.",
+      "author": {
+        "@type": "Person",
+        "name": "Rudy van den Brink"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "Brink Data Science",
+        "url": "https://www.brinkdatascience.com"
+      },
+      "datePublished": "2026-11-15",
+      "mainEntityOfPage": "https://www.brinkdatascience.com/blog/journal-club-week-46-2026/"
+    }
+    </script>
+</head>
+
+<body>
+    <div class="page-content">
+
+        <header id="banner">
+            <a href="/" class="wordmark" aria-label="Brink Data Science — home">
+                <span class="wordmark-brink">Brink</span>
+                <span class="wordmark-node" aria-hidden="true"></span>
+                <span class="wordmark-rest">Data Science</span>
+            </a>
+            <nav aria-label="Primary">
+                <a href="/#home" class="nav-link">Home</a>
+                <a href="/#portfolio" class="nav-link">Work</a>
+                <a href="/#contact" class="nav-link">Contact</a>
+                <a href="/blog/" class="nav-link active">Blog</a>
+                <a href="/publications/" class="nav-link">Publications</a>
+            </nav>
+            <a href="https://github.com/rudyvdbrink" target="_blank" rel="noopener" class="github-link" aria-label="GitHub">
+                <img src="/static/images/github_logo.png" alt="" class="github-logo">
+            </a>
+        </header>
+
+        <main class="blog-main">
+            <article class="post">
+                <div class="post-head">
+                    <p class="eyebrow">Journal club</p>
+                    <h1 class="post-title">Journal club <em>week 46</em>, 2026.</h1>
+                    <p class="post-meta">
+                        <span>November 15, 2026</span>
+                        <span class="meta-sep">/</span>
+                        <span>Rudy van den Brink</span>
+                        <span class="meta-sep">/</span>
+                        <span>~5 min read</span>
+                    </p>
+                </div>
+
+                <div class="prose">
+                    <p>This week I read three papers about decision reliability, tactile learning, and streaming speech recognition. SO-Arena tests whether fast decision models stay consistent when their options change. LingBot-Touch learns a shared tactile representation across sensor types, and Confucius4-R2T2 adapts a speech recognizer so released text is never revised.</p>
+
+                    <h2>SO-Arena: Benchmarking the Capability Spectrum and Reliability of System One Models</h2>
+
+                    <p><em>Lichen Li et al., arXiv, 2026.</em> <a href="https://arxiv.org/abs/2611.15777">arXiv:2611.15777</a></p>
+
+                    <p>System One models are built to return a choice, a yes/no judgment, or an ordinal score in one pass, without producing a reasoning trace. This benchmark puts 2,919 such decisions into 11 domains and five capability families, drawing on 40 public sources. There are 2,300 fixed-input tasks and 619 tasks in web or tool environments; nine domains also have difficulty tiers. Scores weight domains equally and emphasize the hardest tiers, rather than letting large groups of easy items dominate.</p><p>Across 21 models, the two reasoning references, GPT-6 Sol and Luna, score 82.3 and 79.7. GLiDE and KnowLine-31B lead the fast open-weight group at 70.2, about ten points behind Luna, but the open-weight System One models answer within 0.3 seconds per task on one H100. The gap depends heavily on the domain. Direct semantic judgments are close to Luna, while multi-step math, science, and code remain well behind. For StartLux Auto, turning on thinking raises its math score from 50.8 to 92.5; in several other domains, a larger backbone contributes more than extra reasoning.</p><p>The more useful measurement may be the separate reliability score. It combines consistency across 12 option reorderings with the ability to detect when the correct choice has been removed. JevAny-27B has the best reliability among the System One models despite placing 11th in capability overall. Order consistency mostly rises with accuracy, and answers that were wrong initially flip more often. Missing-answer detection varies from near chance to about 0.8 and tracks accuracy only loosely, so two models with similar scores can behave very differently when none of the offered answers is valid.</p>
+
+                    <h3>Relevance</h3>
+
+                    <p>I would not treat a high average score as evidence that such a model can safely drive routing or verification. This work supplies a way to test the specific behavior that matters when a tool list is incomplete or a menu is shuffled, and it shows where extra reasoning is worth its latency.</p>
+
+                    <h2>Learning Heterogeneous Tactile Representation for General Dexterous Manipulation</h2>
+
+                    <p><em>Bing Han et al., arXiv, 2026.</em> <a href="https://arxiv.org/abs/2611.12806">arXiv:2611.12806</a></p>
+
+                    <p>Contact-rich manipulation exposes the limits of vision: a robot needs to sense slip, pressure, and contact geometry. Tactile hardware makes this awkward because piezoresistive, magnetic, and visuotactile sensors encode contact through different physics and produce different data. LingBot-Touch is a tactile foundation model trained to give these sensor types a common representation, with an interface intended to accommodate further sensor designs.</p><p>The resulting tactile tokens can be inserted into policies from different families. The authors evaluate them with diffusion policies and with the vision-language-action models π0.5 and LingBot-VLA. They report improvements on complex manipulation in both simulation and real-robot experiments across several hardware platforms, alongside low computational overhead. Those experiments support the broader claim that tactile learning can pool data across sensors instead of starting over for each device.</p>
+
+                    <h3>Relevance</h3>
+
+                    <p>The useful prospect here is reuse. A lab could change grippers or sensors without rebuilding the whole tactile stack, and data collected on one device could help a policy running on another. Plug-in tokens also make it possible to test whether touch helps an existing policy without redesigning that policy around one sensor.</p>
+
+                    <h2>Confucius4-R2T2: A Stable-Prefix Streaming ASR Model for Real Real-Time Transcription</h2>
+
+                    <p><em>Daniel Huang et al., arXiv, 2026.</em> <a href="https://arxiv.org/abs/2611.06043">arXiv:2611.06043</a></p>
+
+                    <p>A streaming recognizer usually revises partial text as more audio arrives. That is tolerable for captions but awkward for translation or a voice agent, which may already have acted on an earlier token. R2T2 makes commitment a behavioral requirement: released text can grow, but it cannot be rewritten. Its training target, the Longest Stable Prefix, is the longest complete earlier hypothesis that also prefixes the model's own output on the full utterance. This is model-relative supervision rather than a timestamp target, so the system can wait when later audio is needed to resolve a word.</p><p>The starting point is Qwen3's 1.7B-parameter speech recognizer. Post-training uses 1,500 hours of speech in Chinese and English and updates the language decoder while leaving the acoustic encoder and projector fixed. They run the base model over progressively longer prefixes at 80 ms intervals, label stable intervals from LSP agreement, and use a Wait token in the gaps. Supervised fine-tuning is followed by GRPO, with rewards for recognition quality and penalties for repetition, language inconsistency, unsupported continuation, and hallucinated speech on non-speech input. No layers or heads are added. At inference, cached encoder windows, bounded context, and Wait-terminated decoding limit repeated computation; a provisional-token budget trades later commitment for better recognition without retraining.</p><p>With 160 ms chunks, the quality-oriented configuration scores 5.76 on the paper's 13-dataset macro average of English WER and Chinese CER, against 5.15 for full-context decoding by the base model. The faster setting scores 6.40 and emits earlier. R2T2's 5.76 is the lowest error among the ranked streaming systems, including three proprietary APIs, and it also transfers: post-training only on Chinese and English improves 18 test sets spanning 10 other languages. With 80 ms chunks in the latency-oriented setting, mean retrospective emission lag stays below half a second in both Chinese and English. That lag is measured on the audio timeline, not as end-to-end serving latency.</p>
+
+                    <h3>Relevance</h3>
+
+                    <p>This makes partial transcripts much easier to consume. A translator or agent can attach work to committed text without maintaining rollback logic, and the chunk size and provisional-token budget expose the accuracy-delay trade-off at deployment. The release of weights and code also makes the training and inference recipe usable outside the paper.</p>
+
+                    <h2>Final notes</h2>
+
+                    <p>My main reading note is to look past a single accuracy number when output drives another process. SO-Arena shows that consistent behavior has to be measured separately, while R2T2 treats irreversibility as a constraint from the start. The tactile paper asks a different version of the reuse question: whether one learned interface can make heterogeneous hardware share data. I will be interested in follow-up work that tests that interface on sensors outside the original set.</p>
+
+                    <div class="post-cta">
+                        <p>
+                            <strong>Want to talk through what this week's research means for your own
+                            projects?</strong> I help teams turn state-of-the-art machine learning into
+                            working systems.
+                        </p>
+                        <a href="https://app.youform.com/forms/iegl3uw3" class="btn btn-primary" target="_blank" rel="noopener">Get in touch</a>
+                    </div>
+
+                    <a href="/blog/" class="back-link">All posts</a>
+                </div>
+            </article>
+        </main>
+
+        <footer id="footer">
+            <p>&copy; 2022&ndash;2026 Rudy van den Brink. All rights reserved.</p>
+            <nav class="footer-nav" aria-label="Footer">
+                <a href="/blog/">Blog</a>
+                <a href="/publications/">Publications</a>
+            </nav>
+        </footer>
+
+    </div>
+
+    <script src="/static/js/blog.js"></script>
+</body>
+</html>
