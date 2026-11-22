@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Journal club: Xing 4 on Ascend, Gamer for real-time game control, and Jeveration for single-pass image generation.">
+    <meta name="keywords" content="Xing 4, Ascend NPU training, TeleGym, Gamer game agent, vision-language-action models, Streaming-vLLM, Jeveration, one-step image generation">
+    <meta name="author" content="Rudy van den Brink">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://www.brinkdatascience.com/blog/journal-club-week-47-2026/">
+
+    <meta property="og:title" content="Journal Club Week 47, 2026">
+    <meta property="og:description" content="Journal club: Xing 4 on Ascend, Gamer for real-time game control, and Jeveration for single-pass image generation.">
+    <meta property="og:image" content="https://raw.githubusercontent.com/rudyvdbrink/rudyvdbrink.github.io/refs/heads/main/static/images/logo.png">
+    <meta property="og:url" content="https://www.brinkdatascience.com/blog/journal-club-week-47-2026/">
+    <meta property="og:type" content="article">
+
+    <title>Journal Club Week 47, 2026 — Brink Data Science</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,700;1,400;1,700&family=Manrope:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="/static/css/global.css">
+    <link rel="stylesheet" href="/static/css/blog.css">
+    <link rel="icon" href="/static/images/logo_gray.png" type="image/png">
+
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-QK4YEWQVJJ"></script>
+    <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-QK4YEWQVJJ');
+    </script>
+
+    <!-- Structured Data -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BlogPosting",
+      "headline": "Journal Club Week 47, 2026",
+      "description": "Journal club: Xing 4 on Ascend, Gamer for real-time game control, and Jeveration for single-pass image generation.",
+      "author": {
+        "@type": "Person",
+        "name": "Rudy van den Brink"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "Brink Data Science",
+        "url": "https://www.brinkdatascience.com"
+      },
+      "datePublished": "2026-11-22",
+      "mainEntityOfPage": "https://www.brinkdatascience.com/blog/journal-club-week-47-2026/"
+    }
+    </script>
+</head>
+
+<body>
+    <div class="page-content">
+
+        <header id="banner">
+            <a href="/" class="wordmark" aria-label="Brink Data Science — home">
+                <span class="wordmark-brink">Brink</span>
+                <span class="wordmark-node" aria-hidden="true"></span>
+                <span class="wordmark-rest">Data Science</span>
+            </a>
+            <nav aria-label="Primary">
+                <a href="/#home" class="nav-link">Home</a>
+                <a href="/#portfolio" class="nav-link">Work</a>
+                <a href="/#contact" class="nav-link">Contact</a>
+                <a href="/blog/" class="nav-link active">Blog</a>
+                <a href="/publications/" class="nav-link">Publications</a>
+            </nav>
+            <a href="https://github.com/rudyvdbrink" target="_blank" rel="noopener" class="github-link" aria-label="GitHub">
+                <img src="/static/images/github_logo.png" alt="" class="github-logo">
+            </a>
+        </header>
+
+        <main class="blog-main">
+            <article class="post">
+                <div class="post-head">
+                    <p class="eyebrow">Journal club</p>
+                    <h1 class="post-title">Journal club <em>week 47</em>, 2026.</h1>
+                    <p class="post-meta">
+                        <span>November 22, 2026</span>
+                        <span class="meta-sep">/</span>
+                        <span>Rudy van den Brink</span>
+                        <span class="meta-sep">/</span>
+                        <span>~6 min read</span>
+                    </p>
+                </div>
+
+                <div class="prose">
+                    <p>This week's journal club covers Xing 4, a model family trained on Ascend NPUs; Gamer, a screen-to-keyboard agent for long game tasks; and Jeveration, a frozen-VLM approach to generating an image in one pass.</p><p>Xing 4 and Gamer both show how strongly agent training depends on execution infrastructure, from sharded optimizers to low-latency rollouts. Jeveration focuses on another systems constraint: removing sequential sampling while keeping an image coherent.</p>
+
+                    <h2>TeleChat to Xing4: Advancing Frontier Agentic Models on Domestic Chips and Frameworks</h2>
+
+                    <p><em>Xingchen AGI Lab et al., arXiv, 2026.</em> <a href="https://arxiv.org/abs/2611.22115">arXiv:2611.22115</a></p>
+
+                    <p>Xing 4 is a model family and an engineering report for training on Huawei Ascend with MindSpore. The released Xing4.0-29B-A4B has 29B total parameters, activates 4B per token, and accepts 256K-token contexts. The larger configuration used for most systems experiments has 285B parameters, about 17B active per token, and a 1M-token context; its pretraining run used 8,192 Ascend 910C cards.</p><p>The architecture is chosen around Ascend's strong matrix units and more limited vector compute and HBM bandwidth. The 285B design combines latent attention, sparse attention, and cross-layer reuse of sparse indices, then uses a 45-layer wide-expert layout instead of a 60-layer narrower one. In 256K-context simulations on 32 cards, the combined sparse-attention design gives 4.68 times baseline prefill throughput and 1.27 times decode throughput. Its block-drafting speculative decoder reports 2.67&ndash;3.77 times baseline output throughput on six math and code benchmarks. The wider layout also improves training throughput by about 10%. These attention results come from Huawei's simulator, not end-to-end serving measurements.</p><p>For training, hybrid sharding keeps frequent parameter collectives inside a SuperPoD and sends only gradient reduction across SuperPoDs, which lets the authors remove pipeline parallelism and its bubble. The report attributes a 16.1% throughput gain to that removal. The authors also assign each matrix's Muon orthogonalization to one owner rank, select expensive operators to exempt from recomputation, and retire sparse-attention indexer gradients layer by layer. On the agent side, TeleGym separates rollout execution from optimization and uses bounded oversampling plus partial rollouts, so long tasks can continue after a policy update instead of being discarded.</p>
+
+                    <h3>Relevance</h3>
+
+                    <p>This report is useful as a hardware-specific design record: it connects attention, model shape, optimizer execution, and rollout scheduling to measured costs on a non-CUDA stack. The open 29B model provides a smaller artifact to inspect, while the 285B results document a training scale that few public reports cover. I would still separate those throughput results from evidence of model quality, since the report gives little comparative task evaluation.</p>
+
+                    <h2>Gamer: A Generalist Vision-Language-Action Foundation Model for Long-Horizon Real-Time Game Agent</h2>
+
+                    <p><em>Run Luo et al., arXiv, 2026.</em> <a href="https://arxiv.org/abs/2611.18397">arXiv:2611.18397</a></p>
+
+                    <p>Gamer treats a commercial game as a stream of screen images and emits ordinary keyboard and mouse events, without a game-specific control API. The main model starts from Qwen3-VL-8B. Continued pretraining uses aligned video and device input, with random key remapping to reduce shortcuts based on key identity and lower loss weights for long runs of repeated actions. Observations arrive at 5 Hz, and each step contains six action blocks for roughly 30 Hz control. The team studies 120 controlled CPT configurations, totaling about 45K H200 GPU-hours, and finds that extra data help most when the mixture covers the target distribution; distant unseen games do not show sustained gains from more CPT.</p><p>Supervised fine-tuning adds three levels of instruction, optional reasoning at decision points, and summaries that carry task state after old observations leave the context. The annotation pipeline reduces roughly 11K hours of Honkai: Star Rail recordings to about 1K curated hours, yielding around 1.2M decision annotations and 223K memory summaries. For online learning, TA-GRPO splits long rollouts into memory-linked segments, compares segments from rollouts of the same task with environment-verified scores, and gives greater weight to steps nearer the segment outcome. A 64-H200 inference pool serves 32 parallel game environments during RL.</p><p>Streaming-vLLM keeps reusable KV or recurrent state per environment, compacts history without re-encoding everything, and updates cached rotary phases after compaction. A finite-state drafter proposes formatting and delimiter tokens, with the model verifying them in BF16, and the server releases the first executable action block before the remaining blocks finish. The authors report performance near skilled human players on several 3D tasks and competitive results on 2D benchmarks. Their release covers the inference engine and scaling-study checkpoints, but not HSR data or checkpoints trained on it.</p>
+
+                    <h3>Relevance</h3>
+
+                    <p>This work makes latency part of the learning problem: if the game advances while the policy thinks, both control and the RL feedback change. The shared memory format across SFT, RL, and serving is a sensible way to train beyond a fixed context window. The main limits for follow-up work are the private HSR training assets and the unresolved transfer from keyboard-mouse gameplay to physical robots.</p>
+
+                    <h2>Jeveration: System One Models Now Generate</h2>
+
+                    <p><em>Yuhe Liu et al., arXiv, 2026.</em> <a href="https://arxiv.org/abs/2611.24738">arXiv:2611.24738</a></p>
+
+                    <p>Jeveration starts with a frozen Qwen3.5-4B vision-language model and adds rank-256 LoRA adapters plus task heads, giving a 5.2B-parameter system. For generation, 128 decision tokens choose entries from a TA-TiTok codebook in parallel. Independent code choices would fit the marginal distributions while mixing incompatible images, so every position receives the same sampled random state. The state supplies shared variation without requiring a sequential sampler.</p><p>Training has two stages. First, the model learns masked code prediction, which exposes it to dependencies between visible and hidden parts of real images. It then samples whole images from random states and trains them by comparing two masked predictors: a frozen model of the image distribution and an auxiliary model that follows the generator's current samples. A final correction loss remasks low-confidence positions and uses completions from the frozen model as targets. The same checkpoint also handles image-to-image generation, segmentation, depth, and surface normals.</p><p>On one H200 at batch size 1, a 512 x 512 image takes 77.8 ms end to end, with GenEval 0.74, DPG 78.24, and HPSv2.1 28.06. That is 122.2 times the reported speed of Janus-Pro-7B and faster than four-step Show-o Turbo at 94.1 ms. Its GenEval score exceeds Show-o Turbo's 0.63 but trails Janus-Pro-7B's 0.80, which was measured at 384 pixels rather than 512. Image-to-image requests take 91.7 ms. On NYUv2, joint training reaches 67.7 segmentation mIoU, close to 67.8 for a dedicated single-task model, although depth and surface-normal accuracy are weaker.</p>
+
+                    <h3>Relevance</h3>
+
+                    <p>The paper gives a clear mechanism for turning a decision-style VLM into a generator: shared randomness coordinates the parallel choices, and distribution matching teaches the model to use it. One-pass generation at this quality could be useful for interactive tools and for serving many visual tasks with one checkpoint. The largest speedup is not an equal-resolution comparison, and the current 512-pixel, 128-code output leaves higher-resolution fidelity untested.</p>
+
+                    <h2>Final notes</h2>
+
+                    <p>I found the negative results as useful as the headline numbers. Gamer's scaling study sets a boundary on what generic gameplay data can transfer, and Jeveration's fixed-state ablation shows why shared randomness matters. Xing 4's simulator-based serving numbers need confirmation on a full deployment before I would use them for capacity planning.</p><p>For a next round of work, public long-horizon game rollouts and broader quality evaluations for Xing 4 would help. For Jeveration, matched-resolution comparisons and outputs beyond 512 pixels would make the quality-latency trade-off easier to judge.</p>
+
+                    <div class="post-cta">
+                        <p>
+                            <strong>Want to talk through what this week's research means for your own
+                            projects?</strong> I help teams turn state-of-the-art machine learning into
+                            working systems.
+                        </p>
+                        <a href="https://app.youform.com/forms/iegl3uw3" class="btn btn-primary" target="_blank" rel="noopener">Get in touch</a>
+                    </div>
+
+                    <a href="/blog/" class="back-link">All posts</a>
+                </div>
+            </article>
+        </main>
+
+        <footer id="footer">
+            <p>&copy; 2022&ndash;2026 Rudy van den Brink. All rights reserved.</p>
+            <nav class="footer-nav" aria-label="Footer">
+                <a href="/blog/">Blog</a>
+                <a href="/publications/">Publications</a>
+            </nav>
+        </footer>
+
+    </div>
+
+    <script src="/static/js/blog.js"></script>
+</body>
+</html>
