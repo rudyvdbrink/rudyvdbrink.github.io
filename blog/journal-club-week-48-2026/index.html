@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Journal club: Motion Mamba 2.0, Stable GDN-2, and OS-Omni on recurrent memory, training stability, and computer-using agents.">
+    <meta name="keywords" content="Motion Mamba 2.0, humanoid motion generation, Gated DeltaNet-2, linear attention, recurrent state stability, OS-Omni, computer-using agents, GUI benchmarks, long-context retrieval">
+    <meta name="author" content="Rudy van den Brink">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://www.brinkdatascience.com/blog/journal-club-week-48-2026/">
+
+    <meta property="og:title" content="Journal Club Week 48, 2026">
+    <meta property="og:description" content="Journal club: Motion Mamba 2.0, Stable GDN-2, and OS-Omni on recurrent memory, training stability, and computer-using agents.">
+    <meta property="og:image" content="https://raw.githubusercontent.com/rudyvdbrink/rudyvdbrink.github.io/refs/heads/main/static/images/logo.png">
+    <meta property="og:url" content="https://www.brinkdatascience.com/blog/journal-club-week-48-2026/">
+    <meta property="og:type" content="article">
+
+    <title>Journal Club Week 48, 2026 — Brink Data Science</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,700;1,400;1,700&family=Manrope:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="/static/css/global.css">
+    <link rel="stylesheet" href="/static/css/blog.css">
+    <link rel="icon" href="/static/images/logo_gray.png" type="image/png">
+
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-QK4YEWQVJJ"></script>
+    <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-QK4YEWQVJJ');
+    </script>
+
+    <!-- Structured Data -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BlogPosting",
+      "headline": "Journal Club Week 48, 2026",
+      "description": "Journal club: Motion Mamba 2.0, Stable GDN-2, and OS-Omni on recurrent memory, training stability, and computer-using agents.",
+      "author": {
+        "@type": "Person",
+        "name": "Rudy van den Brink"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "Brink Data Science",
+        "url": "https://www.brinkdatascience.com"
+      },
+      "datePublished": "2026-11-29",
+      "mainEntityOfPage": "https://www.brinkdatascience.com/blog/journal-club-week-48-2026/"
+    }
+    </script>
+</head>
+
+<body>
+    <div class="page-content">
+
+        <header id="banner">
+            <a href="/" class="wordmark" aria-label="Brink Data Science — home">
+                <span class="wordmark-brink">Brink</span>
+                <span class="wordmark-node" aria-hidden="true"></span>
+                <span class="wordmark-rest">Data Science</span>
+            </a>
+            <nav aria-label="Primary">
+                <a href="/#home" class="nav-link">Home</a>
+                <a href="/#portfolio" class="nav-link">Work</a>
+                <a href="/#contact" class="nav-link">Contact</a>
+                <a href="/blog/" class="nav-link active">Blog</a>
+                <a href="/publications/" class="nav-link">Publications</a>
+            </nav>
+            <a href="https://github.com/rudyvdbrink" target="_blank" rel="noopener" class="github-link" aria-label="GitHub">
+                <img src="/static/images/github_logo.png" alt="" class="github-logo">
+            </a>
+        </header>
+
+        <main class="blog-main">
+            <article class="post">
+                <div class="post-head">
+                    <p class="eyebrow">Journal club</p>
+                    <h1 class="post-title">Journal club <em>week 48</em>, 2026.</h1>
+                    <p class="post-meta">
+                        <span>November 29, 2026</span>
+                        <span class="meta-sep">/</span>
+                        <span>Rudy van den Brink</span>
+                        <span class="meta-sep">/</span>
+                        <span>~7 min read</span>
+                    </p>
+                </div>
+
+                <div class="prose">
+                    <p>This week I read papers on streaming humanoid motion, numerical stability in linear-attention language models, and computer-using agents. The first two both concern fixed-size recurrent memory. One makes motion history available to local attention during diffusion, and the other explains how a recent delta-rule update can amplify its state until long-context training overflows.</p><p>The third paper introduces OS-Omni, a 300-task benchmark spanning Windows, Ubuntu, macOS, iOS, Android, and the web. It scores the records and files left behind at the end of a task, which makes incomplete work visible even when the screen looks finished.</p>
+
+                    <h2>Motion Mamba 2.0: Autoregressive Diffusion Mamba for Long-Horizon Humanoid Control</h2>
+
+                    <p><em>Yue Huang et al., arXiv, 2026.</em> <a href="https://arxiv.org/abs/2611.29897">arXiv:2611.29897</a></p>
+
+                    <p>Interactive motion generation has to continue from an accepted prefix while new text commands and spatial targets arrive. A sliding attention cache loses old context, and running several denoising passes for every short window is expensive. The model generates 52-frame windows at 25 Hz, using an explicit root trajectory and a compressed body representation. Local attention handles recent tokens, a resumable Mamba-3 branch carries a fixed-size recurrent state, and persistent content memory (PCM) turns state summaries, their changes, and the active text embedding into gated slots that attention can read. Noisy denoising candidates only read history. The cache, recurrent state, and PCM slots are committed together after a clean window is accepted, so sampling steps do not get mixed into physical time.</p><p>All compared models were retrained for the G1 embodiment with the same 100,000-update budget on a mixture of BONES Seed, retargeted HumanML3D, and HiPHI. On HiPHI rollouts of 39.52 s, root and terminal joint errors were 7.55 and 13.64 cm. ARDY reached 10.09 and 14.84 cm, while MotionStreamer reached 7.78 and 21.67 cm. The ablation gives a clearer picture of where the gain comes from: without Mamba those errors were 60.00 and 64.86 cm, and with Mamba but no PCM they were 9.36 and 15.54 cm. The short-horizon results also favor the model for spatial control, although its single-window HumanML3D R@3 was 84.29%, below MotionStreamer's 96.40%.</p><p>The execution work combines kernel fusion and CUDA Graph replay with a simpler host path. It lowered median complete-window latency on an RTX 4090 from 1685.35 to 276.14 ms, a median paired speedup of 6.138&times;. The authors checked that the tested rollouts produced identical outputs and committed states. A physical Unitree G1 tracked the generated references with SONIC and completed 94% of 100 multi-stage trials without a fall, including text-guided sequences and keyboard or mouse locomotion control. The timing covers steady-state generation of a 2.08 s window and excludes the delay from a user command to visible robot motion.</p>
+
+                    <h3>Relevance</h3>
+
+                    <p>This work gives streaming diffusion a way to use old motion without letting the attention cache grow with the rollout. The accepted-history rule also matters because diffusion iterations and motion time need different state updates, and the execution results show that a large latency reduction can leave sampling unchanged. I would scope the claims to the tested control tasks: PCM stores compressed context, the authors do not claim verbatim recall of arbitrary early instructions, and training used ground-truth histories with at most 7.84 s of sampled context rather than self-generated rollouts.</p>
+
+                    <h2>Stable Gated DeltaNet-2: Understanding and Mitigating Recurrent State Instability</h2>
+
+                    <p><em>Xichong Zhang et al., arXiv, 2026.</em> <a href="https://arxiv.org/abs/2611.34051">arXiv:2611.34051</a></p>
+
+                    <p>Gated DeltaNet-2 (GDN-2) gives each channel separate erase and write gates, which improves retrieval but causes some long-context runs to diverge. The paper locates the problem in erasure. Old content is read with a gated key but removed along the original key. Those directions can differ, producing a non-normal erase operator with shear. Its eigenvalues can all have magnitude at most one while some state direction still grows. If later transitions amplify that direction again, the state norm can grow exponentially even after the write term is set to zero.</p><p>At 64K context, GDN-2 produced NaN losses in 3 of 8 pretraining runs and 4 of 8 post-training runs across recurrent and hybrid architectures. A replay of one failed run found overflow at token 52,736; before that, the state's effective rank collapsed toward one while the training loss gave little warning. Stable GDN-2 splits the erase gate into square-root factors applied to both key directions, restoring a symmetric, non-expansive erase step. A residual write, scaled by the square root of the complementary decay factor, preserves a way to write when erasure is weak. With bounded values and zero initialization, the authors prove an O(T) state-norm bound and retain chunkwise parallel training.</p><p>The comparison uses models of about 1.6B parameters trained for one epoch on 82.78B ProLong tokens packed into 64K sequences. In the purely recurrent setting, average accuracy over nine zero-shot tasks tied GDN-2 at 50.39%, and the 128K RULER average rose from 4.82 to 11.62. The hybrid model gained 0.62 percentage points on the nine-task average, reaching 50.53%. KDA had lower WikiText perplexity in the recurrent setting, and both alternative stabilization methods scored slightly higher than Stable GDN-2's 8.78 on hybrid 128K RULER. Removing decay regulation cut the average over four needle-in-a-haystack tasks and three context lengths from 25.43 to 13.53, supporting its role beyond preventing overflow.</p>
+
+                    <h3>Relevance</h3>
+
+                    <p>The main contribution is a mechanism that can be checked and replayed, rather than another gradient-clipping remedy. It also gives a concrete monitoring recipe: state norms and effective rank can deteriorate while the loss still looks healthy. The low absolute RULER scores at 128K matter as much as the relative gain, since non-expansive propagation does not by itself supply reliable long-context recall. Replication at larger scales and over more training seeds would help separate the stability guarantee from the performance variation seen here.</p>
+
+                    <h2>OS-Omni: Benchmarking Generalist Computer-Using Agents on Long-Horizon Workflows Across Platforms</h2>
+
+                    <p><em>Hui Shen et al., arXiv, 2026.</em> <a href="https://arxiv.org/abs/2611.34232">arXiv:2611.34232</a></p>
+
+                    <p>OS-Omni v1 contains 300 tasks: 48 for each of Windows, Ubuntu, macOS, iOS, Android, and Chrome-based web, plus 12 workflows pairing a desktop with an Android phone. The tasks begin from reproducible VM, emulator, or simulator states and end with executable checks on files, application databases, and service records. Eighteen custom Open-series applications support 180 tasks, providing controlled accounts, carts, budgets, calendars, and messages without live commercial services. The main experiments use screenshots only, with a shared action language mapped to native backends such as ADB and XCUITest.</p><p>Across the five desktop and mobile platforms, human annotators averaged 67.54 interaction steps and 200.97 s per task, compared with OSWorld's reference of 15.0 steps and 111.94 s. Task construction included independent review, oracle execution, and checks that incorrect end states are rejected. The final-state criterion catches work that looks plausible during interaction but remains incomplete. An agent can score zero because a message was never sent, a cart is inconsistent, or a document was not saved in the required form.</p><p>Claude Opus 5.5 had the best macro average at 68.5%, below the 77.3% human reference. GPT-6-Astra solved one more task overall, 201 versus 200, but scored lower on the 12 cross-platform workflows. Platform results varied far more than the average suggests. Gemini 4 Argon reached 95.8% on Linux and 18.8% on iOS; the best macOS and iOS results remained 25.6 and 33.5 points below humans. The authors' trajectory review identifies mis-clicks, lost information between applications, unsaved or uncommitted state, and timing problems. Examples include a bank transfer submitted twice and a travel workflow with a duplicated booking alongside a missing one.</p>
+
+                    <h3>Relevance</h3>
+
+                    <p>The useful measurement here is consistency across operating systems and correctness of persisted state, rather than a single pooled success rate. The environment also gives other researchers a way to rerun initialization and scoring instead of relying on screen recordings or model-graded trajectories. Some caution is needed when reading the numbers: each cross-platform workflow moves that split by 8.3 points, Apple platforms require Apple hardware, and 60% of tasks use benchmark-written applications, so v1 does not measure how well the same agents cope with the full variability of commercial software.</p>
+
+                    <h2>Final notes</h2>
+
+                    <p>I would like to see the motion system tested with its own generated histories during training and with command-to-motion latency reported alongside window latency. For Stable GDN-2, larger training runs and repeated seeds are the natural next check; the stability proof is broader than the current empirical comparison.</p><p>OS-Omni's per-platform table is the part I would keep closest when reading future agent results. A high average can hide an operating system where the agent rarely finishes. I also hope later waves retain the executable state checks and publish more runs with accessibility-tree observations, so visual grounding can be separated from planning and state tracking.</p>
+
+                    <div class="post-cta">
+                        <p>
+                            <strong>Want to talk through what this week's research means for your own
+                            projects?</strong> I help teams turn state-of-the-art machine learning into
+                            working systems.
+                        </p>
+                        <a href="https://app.youform.com/forms/iegl3uw3" class="btn btn-primary" target="_blank" rel="noopener">Get in touch</a>
+                    </div>
+
+                    <a href="/blog/" class="back-link">All posts</a>
+                </div>
+            </article>
+        </main>
+
+        <footer id="footer">
+            <p>&copy; 2022&ndash;2026 Rudy van den Brink. All rights reserved.</p>
+            <nav class="footer-nav" aria-label="Footer">
+                <a href="/blog/">Blog</a>
+                <a href="/publications/">Publications</a>
+            </nav>
+        </footer>
+
+    </div>
+
+    <script src="/static/js/blog.js"></script>
+</body>
+</html>
