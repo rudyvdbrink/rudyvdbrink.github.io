@@ -95,11 +95,10 @@
             <div class="hero">
                 <div class="hero-text">
                     <p class="eyebrow">Machine learning &amp; data consultancy</p>
-                    <h1 class="hero-title">Performant machine learning, <em>end to end</em>.</h1>
+                    <h1 class="hero-title">Performant machine learning, <em>end to end</em></h1>
                     <p class="hero-lede">
-                        I'm <strong>Rudy</strong>, a data scientist with a PhD in neuroscience.
-                        I train machine learning models, write the software that puts them to work, and
-                        help teams figure out where they're actually worth it, backed by over a
+                        I'm <strong>Rudy</strong>, an AI and ML developer with a PhD in neuroscience.
+                        I train machine learning models and write the software that puts them to work, backed by over a
                         decade of work experience across research and industry.
                     </p>
                     <div class="hero-actions">
@@ -177,15 +176,109 @@
         <!-- portfolio -->
         <section id="portfolio">
             <div class="section-head">
-                <p class="eyebrow">Selected work</p>
-                <h2 class="section-title">Published, built, and <em>shipped</em>.</h2>
+                <p class="eyebrow">Portfolio</p>
+                <h2 class="section-title">Selected <em>work</em>.</h2>
                 <p class="section-intro">
                     Projects across machine learning, data science, and neuroscience, from
-                    production systems running on edge devices to peer&#8209;reviewed research.
+                    production systems running on edge devices to contributions to the scientific literature.
                 </p>
             </div>
 
-            <div class="projects">
+            <div class="projects">   
+                
+                <!-- LLMLynx -->
+                <article class="project" id="llmlynx">
+                    <div class="project-head">
+                        <p class="project-kicker">Open&#8209;source application</p>
+                        <h3 class="project-title">LLMLynx</h3>
+                        <ul class="project-tags" aria-label="Topics">
+                            <li>LLM</li><li>Self&#8209;hosted</li><li>Local&#8209;first</li>
+                        </ul>
+                    </div>
+                    <div class="project-text">
+                        <p class="project-lede">
+                            A local&#8209;first harness and user interface for large language models.
+                            It is designed to get the most out of models that run on consumer hardware
+                            and retain control over the full chain from query to data storage.
+                        </p>
+                        <p class="project-body">
+                            LLMLynx is built on a simple principle: your conversations and your data
+                            belong on your machine. It provides a an interface for interacting with 
+                            LLMs, keeps history in persistent storage, and lets you assemble
+                            custom agents tailored to your own workflows. 
+                        </p>
+                        <ul class="project-highlights">
+                            <li>Self&#8209;hosted UI for LLM interactions</li>
+                            <li>Custom agent building and tool selection</li>
+                            <li>Local&#8209;first: your data stays with you</li>
+                        </ul>
+                        <div class="project-actions">
+                            <a href="https://github.com/rudyvdbrink/llmlynx" target="_blank" rel="noopener" class="project-link">View the repository</a>
+                        </div>
+                    </div>
+                    <div class="project-visual">
+                        <figure class="panel panel--video">
+                            <video id="llmlynx-video" class="panel-video" src="static/media/llmlynx-promo.mp4" poster="static/images/llmlynx_promo_poster.jpg" preload="metadata" muted playsinline aria-label="LLMLynx video"></video>
+                        </figure>
+                        <div class="audio-demo audio-demo--video" role="group" aria-label="LLMLynx video player" data-media="llmlynx-video">
+                            <button class="demo-play" type="button" aria-label="Play LLMLynx video">
+                                <svg class="icon-play" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 1.5v13l11-6.5z" fill="currentColor"/></svg>
+                                <svg class="icon-pause" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 1.5h3.6v13H3zM9.4 1.5H13v13H9.4z" fill="currentColor"/></svg>
+                            </button>
+                            <div class="demo-body">
+                                <p class="demo-label">LLMLynx video</p>
+                                <div class="demo-track" aria-hidden="true"><div class="demo-progress"></div></div>
+                            </div>
+                            <span class="demo-time">&ndash;:&ndash;&ndash;</span>
+                            <button class="demo-fullscreen" type="button" aria-label="Show LLMLynx video full screen">
+                                <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M1.5 5.5v-4h4M10.5 1.5h4v4M14.5 10.5v4h-4M5.5 14.5h-4v-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                            </button>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Smart Sampling -->
+                <article class="project project--flip" id="smart-sampling">
+                    <div class="project-head">
+                        <p class="project-kicker">Applied research &middot; Open&#8209;sourcing planned</p>
+                        <h3 class="project-title">Smart Sampling</h3>
+                        <ul class="project-tags" aria-label="Topics">
+                            <li>Computer vision</li><li>Segmentation</li><li>Remote sensing</li>
+                        </ul>
+                    </div>
+                    <div class="project-text">
+                        <p class="project-lede">
+                            A computer vision foundation model that detects buildings in satellite
+                            imagery, built to make malaria monitoring across Western Africa
+                            representative of the local population.
+                        </p>
+                        <p class="project-body">
+                            Health surveys are only as good as their sampling frame. By segmenting
+                            building footprints from satellite images, the model helps chart where people
+                            live, so that households can be sampled representatively even where
+                            maps and registries fall short. The pipeline covers the full arc from raw
+                            imagery to per&#8209;building predictions.
+                        </p>
+                        <ul class="project-highlights">
+                            <li>Building detection and segmentation from satellite imagery</li>
+                            <li>Foundation&#8209;model approach for robustness across diverse regions</li>
+                            <li>Enables representative household sampling for malaria monitoring</li>
+                            <li>To be open&#8209;sourced </li>
+                        </ul>
+                        <div class="project-actions">
+                            <a href="https://github.com/rudyvdbrink/ssmpl" target="_blank" rel="noopener" class="project-link">More information</a>
+                        </div>
+                    </div>
+                    <div class="project-visual">
+                        <figure class="panel panel--figure">
+                            <div class="panel-stack">
+                                <img src="static/images/smart_sampling_clean.png" data-full="static/images/smart_sampling.png" data-caption="Model output on satellite tiles" alt="Satellite imagery tiles alongside model output: building masks, instance maps, and confidence heatmaps" class="panel-image panel-image--bleed is-active" onclick="showImage(this)">
+                                <img src="static/images/accra_preds.png" data-caption="Building predictions across Accra" alt="Satellite view of Accra overlaid with model-predicted building footprints" class="panel-image panel-image--bleed" loading="lazy" onclick="showImage(this)">
+                            </div>
+                            <figcaption class="panel-caption">Model output on satellite tiles (click to enlarge)</figcaption>
+                        </figure>
+                    </div>
+                </article>
 
                 <!-- NeuroLex -->
                 <article class="project" id="neurolex">
@@ -225,88 +318,7 @@
                             <img src="static/images/neurolex_logo.png" alt="NeuroLex logo" class="panel-image panel-image--mark" onclick="showImage(this)">
                         </figure>
                     </div>
-                </article>
-
-                <!-- Smart Sampling -->
-                <article class="project project--flip" id="smart-sampling">
-                    <div class="project-head">
-                        <p class="project-kicker">Applied research &middot; Open&#8209;sourcing planned</p>
-                        <h3 class="project-title">Smart Sampling</h3>
-                        <ul class="project-tags" aria-label="Topics">
-                            <li>Computer vision</li><li>Segmentation</li><li>Remote sensing</li>
-                        </ul>
-                    </div>
-                    <div class="project-text">
-                        <p class="project-lede">
-                            A computer vision foundation model that detects buildings in satellite
-                            imagery, built to make malaria monitoring across Western Africa
-                            representative of the local population.
-                        </p>
-                        <p class="project-body">
-                            Health surveys are only as good as their sampling frame. By segmenting
-                            building footprints from satellite tiles, the model helps locate where people
-                            actually live, so that households can be sampled representatively even where
-                            maps and registries fall short. The pipeline covers the full arc from raw
-                            imagery to per&#8209;building predictions.
-                        </p>
-                        <ul class="project-highlights">
-                            <li>Building detection and segmentation from satellite imagery</li>
-                            <li>Foundation&#8209;model approach for robustness across diverse regions</li>
-                            <li>Enables representative household sampling for malaria monitoring</li>
-                            <li>To be open&#8209;sourced </li>
-                        </ul>
-                        <div class="project-actions">
-                            <a href="https://github.com/rudyvdbrink/ssmpl" target="_blank" rel="noopener" class="project-link">More information</a>
-                        </div>
-                    </div>
-                    <div class="project-visual">
-                        <figure class="panel panel--figure">
-                            <div class="panel-stack">
-                                <img src="static/images/smart_sampling_clean.png" data-full="static/images/smart_sampling.png" data-caption="Model output on satellite tiles" alt="Satellite imagery tiles alongside model output: building masks, instance maps, and confidence heatmaps" class="panel-image panel-image--bleed is-active" onclick="showImage(this)">
-                                <img src="static/images/accra_preds.png" data-caption="Building predictions across Accra" alt="Satellite view of Accra overlaid with model-predicted building footprints" class="panel-image panel-image--bleed" loading="lazy" onclick="showImage(this)">
-                            </div>
-                            <figcaption class="panel-caption">Model output on satellite tiles (click to enlarge)</figcaption>
-                        </figure>
-                    </div>
-                </article>
-
-                <!-- LLMLynx -->
-                <article class="project" id="llmlynx">
-                    <div class="project-head">
-                        <p class="project-kicker">Open&#8209;source application</p>
-                        <h3 class="project-title">LLMLynx</h3>
-                        <ul class="project-tags" aria-label="Topics">
-                            <li>LLM</li><li>Self&#8209;hosted</li><li>Local&#8209;first</li>
-                        </ul>
-                    </div>
-                    <div class="project-text">
-                        <p class="project-lede">
-                            A self&#8209;hosted interface for working with large language models:
-                            local&#8209;first, with persistent storage and custom agent building.
-                        </p>
-                        <p class="project-body">
-                            LLMLynx is built on a simple principle: your conversations and your data
-                            belong on your machine. It provides a full chat interface for LLM
-                            interactions, keeps history in persistent storage, and lets you assemble
-                            custom agents tailored to your own workflows, designed around
-                            local&#8209;first principles from the ground up.
-                        </p>
-                        <ul class="project-highlights">
-                            <li>Self&#8209;hosted UI for LLM interactions</li>
-                            <li>Persistent conversation storage</li>
-                            <li>Custom agent building</li>
-                            <li>Local&#8209;first: your data stays with you</li>
-                        </ul>
-                        <div class="project-actions">
-                            <a href="https://github.com/rudyvdbrink/llmlynx" target="_blank" rel="noopener" class="project-link">View the repository</a>
-                        </div>
-                    </div>
-                    <div class="project-visual">
-                        <figure class="panel panel--logo panel--glow-terra">
-                            <img src="static/images/llmlynx_logo_notext.png" alt="LLMLynx logo" class="panel-image panel-image--mark" onclick="showImage(this)">
-                        </figure>
-                    </div>
-                </article>
+                </article>               
 
                 <!-- AutoHPSearch -->
                 <article class="project project--flip" id="autohpsearch">
