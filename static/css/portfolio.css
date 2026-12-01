@@ -359,6 +359,47 @@
     color: var(--muted);
 }
 
+/* ---------- Video panel (LLMLynx promo) ---------- */
+/* Native controls are off; the .audio-demo bar below drives playback.
+   Side-by-side, the video fills its column up to 960px, and on short,
+   wide screens it is capped by viewport height so panel and bar still
+   fit in one spread. Stacked layouts (below) only cap the width. */
+
+.project-visual { --video-w: min(960px, calc((100vh - 18rem) * 16 / 9)); }
+
+.panel--video,
+.audio-demo--video { max-width: var(--video-w); }
+.panel--video { aspect-ratio: 16 / 9; }
+
+.panel-video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    cursor: pointer;
+}
+.panel-video:fullscreen { object-fit: contain; cursor: default; }
+
+.demo-fullscreen {
+    flex: none;
+    width: 32px;
+    height: 32px;
+    margin-left: -0.3rem;
+    border-radius: var(--radius-sm);
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: color 0.2s ease, background-color 0.2s ease;
+}
+.demo-fullscreen:hover {
+    color: var(--terra);
+    background: rgba(243, 239, 228, 0.06);
+}
+
 /* ---------- Responsive ---------- */
 
 @media (max-width: 980px) {
@@ -380,6 +421,7 @@
     }
     .panel--logo { max-width: 380px; }
     .panel--figure { max-width: 480px; }
+    .project-visual { --video-w: 720px; }
 }
 
 @media (max-width: 480px) {

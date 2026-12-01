@@ -39,8 +39,8 @@
     /* Side padding: at least the gutter, growing to center content at --content-max on wide screens */
     --pad-x: max(var(--gutter), calc((100% - var(--content-max)) / 2));
     --banner-h: 72px;
-    --radius: 16px;
-    --radius-sm: 10px;
+    --radius: 8px;
+    --radius-sm: 8px;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -85,11 +85,38 @@ body {
     height: 100vh;
     height: 100lvh;
     z-index: -1;
-    background:
+    /* Teal glow size: 1400px wide on large desktops (~2200px viewports),
+       shrinking in proportion on laptops (64vw) so it covers the same share
+       of the screen. Narrow portrait screens (phones, tablets) grow it back
+       toward full size (1400px - 64vw) so they keep a broad, even tint.
+       Height keeps the 1400:920 shape.
+       Falloff: a straight fade (0.13 at 0% toward 0 at 70%) up to 50%,
+       then a quadratic tail that eases to 0 at 90%, so there is no edge.
+
+       The glow is a dithered image (tools/make_glow.py), not a CSS
+       gradient: a gradient this faint spans only a few color levels and
+       shows bands. The ellipse is centered at (84%, -8%) with radii
+       --glow-w by 0.657 * --glow-w; the image holds its lower half from
+       -0.9 to +0.54 radii across (1.44 by 0.5913 radii). Percent
+       positions align that fraction of the image with that fraction of
+       the box, hence the calc offsets that put the image on the center. */
+    --glow-w: min(1400px, max(64vw, 1400px - 64vw));
+    background-image:
         url(/static/images/noise.svg),
-        radial-gradient(1000px 660px at 84% -8%, rgba(60, 136, 168, 0.18), transparent 60%),
+        url(/static/images/glow-teal.webp),
         radial-gradient(900px 640px at -8% 110%, rgba(230, 119, 72, 0.10), transparent 55%),
         linear-gradient(to bottom, var(--bg-0), #121D36);
+    background-repeat: repeat, no-repeat, no-repeat, no-repeat;
+    background-size:
+        auto,
+        calc(var(--glow-w) * 1.44) calc(var(--glow-w) * 0.5913),
+        auto,
+        auto;
+    background-position:
+        0 0,
+        calc(84% + var(--glow-w) * 0.3096) calc(-8% - var(--glow-w) * 0.0473),
+        0 0,
+        0 0;
     background-blend-mode: soft-light, normal, normal, normal;
 }
 
@@ -186,7 +213,7 @@ section {
 .btn-primary {
     background-color: var(--terra);
     color: #1A0F08;
-    box-shadow: 0 8px 26px rgba(230, 119, 72, 0.25);
+    box-shadow: 0 6px 22px rgba(230, 119, 72, 0.15);
 }
 .btn-primary:hover { background-color: var(--terra-soft); }
 

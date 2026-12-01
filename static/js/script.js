@@ -202,13 +202,19 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }
 
-    // ---- Audio demo player (Making Audiobooks) ----
+    // ---- Media demo players (Making Audiobooks audio, LLMLynx video) ----
+    // The player bar drives either an <audio> inside it or, via
+    // data-media, a <video> elsewhere on the page (clicking it toggles too).
     document.querySelectorAll('.audio-demo').forEach(demo => {
-        const audio = demo.querySelector('audio');
+        const audio = demo.dataset.media
+            ? document.getElementById(demo.dataset.media)
+            : demo.querySelector('audio');
         const button = demo.querySelector('.demo-play');
         const track = demo.querySelector('.demo-track');
         const progress = demo.querySelector('.demo-progress');
         const time = demo.querySelector('.demo-time');
+        const playLabel = button.getAttribute('aria-label');
+        const pauseLabel = playLabel.replace(/^Play/, 'Pause');
 
         const format = s => {
             s = Math.max(0, Math.floor(s || 0));
@@ -217,16 +223,19 @@ document.addEventListener('DOMContentLoaded', function () {
 
         audio.addEventListener('loadedmetadata', () => { time.textContent = format(audio.duration); });
 
-        button.addEventListener('click', () => {
-            if (audio.paused) { audio.play(); } else { audio.pause(); }
-        });
+        // A preloaded video can already have its metadata before this runs
+        if (audio.readyState >= 1) time.textContent = format(audio.duration);
+
+        const toggle = () => { if (audio.paused) { audio.play(); } else { audio.pause(); } };
+        button.addEventListener('click', toggle);
+        if (audio.tagName === 'VIDEO') audio.addEventListener('click', toggle);
         audio.addEventListener('play', () => {
             demo.classList.add('is-playing');
-            button.setAttribute('aria-label', 'Pause voice demo');
+            button.setAttribute('aria-label', pauseLabel);
         });
         audio.addEventListener('pause', () => {
             demo.classList.remove('is-playing');
-            button.setAttribute('aria-label', 'Play voice demo');
+            button.setAttribute('aria-label', playLabel);
         });
         audio.addEventListener('ended', () => {
             audio.currentTime = 0;
@@ -239,6 +248,27 @@ document.addEventListener('DOMContentLoaded', function () {
             progress.style.width = (audio.currentTime / audio.duration) * 100 + '%';
             time.textContent = format(audio.currentTime);
         });
+
+        // Fullscreen (video only): native controls appear while fullscreen,
+        // since the custom bar is left behind on the page.
+        const fsButton = demo.querySelector('.demo-fullscreen');
+        if (fsButton) {
+            fsButton.addEventListener('click', () => {
+                const request = audio.requestFullscreen || audio.webkitRequestFullscreen;
+                if (request) {
+                    request.call(audio);
+                } else if (audio.webkitEnterFullscreen) {
+                    audio.webkitEnterFullscreen(); // iPhone: native player
+                }
+                if (audio.paused) audio.play();
+            });
+            const syncControls = () => {
+                const fsElement = document.fullscreenElement || document.webkitFullscreenElement;
+                audio.controls = fsElement === audio;
+            };
+            document.addEventListener('fullscreenchange', syncControls);
+            document.addEventListener('webkitfullscreenchange', syncControls);
+        }
 
         // Click-to-seek on the track
         track.addEventListener('click', event => {
