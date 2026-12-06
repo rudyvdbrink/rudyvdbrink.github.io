@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Three papers on GUI grounding efficiency, embodied escape rooms, and open-world robot control, focusing on timing, feedback, and execution.">
+    <meta name="keywords" content="GUI grounding, multimodal agents, embodied AI, robot benchmarks, H-GATE, CoordMem, EmbodiVerse, agent evaluation">
+    <meta name="author" content="Rudy van den Brink">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://www.brinkdatascience.com/blog/journal-club-week-49-2026/">
+
+    <meta property="og:title" content="Journal Club Week 49, 2026">
+    <meta property="og:description" content="Three papers on GUI grounding efficiency, embodied escape rooms, and open-world robot control, focusing on timing, feedback, and execution.">
+    <meta property="og:image" content="https://raw.githubusercontent.com/rudyvdbrink/rudyvdbrink.github.io/refs/heads/main/static/images/logo.png">
+    <meta property="og:url" content="https://www.brinkdatascience.com/blog/journal-club-week-49-2026/">
+    <meta property="og:type" content="article">
+
+    <title>Journal Club Week 49, 2026 — Brink Data Science</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,700;1,400;1,700&family=Manrope:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="/static/css/global.css">
+    <link rel="stylesheet" href="/static/css/blog.css">
+    <link rel="icon" href="/static/images/logo_gray.png" type="image/png">
+
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-QK4YEWQVJJ"></script>
+    <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-QK4YEWQVJJ');
+    </script>
+
+    <!-- Structured Data -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BlogPosting",
+      "headline": "Journal Club Week 49, 2026",
+      "description": "Three papers on GUI grounding efficiency, embodied escape rooms, and open-world robot control, focusing on timing, feedback, and execution.",
+      "author": {
+        "@type": "Person",
+        "name": "Rudy van den Brink"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "Brink Data Science",
+        "url": "https://www.brinkdatascience.com"
+      },
+      "datePublished": "2026-12-06",
+      "mainEntityOfPage": "https://www.brinkdatascience.com/blog/journal-club-week-49-2026/"
+    }
+    </script>
+</head>
+
+<body>
+    <div class="page-content">
+
+        <header id="banner">
+            <a href="/" class="wordmark" aria-label="Brink Data Science — home">
+                <span class="wordmark-brink">Brink</span>
+                <span class="wordmark-node" aria-hidden="true"></span>
+                <span class="wordmark-rest">Data Science</span>
+            </a>
+            <nav aria-label="Primary">
+                <a href="/#home" class="nav-link">Home</a>
+                <a href="/#portfolio" class="nav-link">Work</a>
+                <a href="/#contact" class="nav-link">Contact</a>
+                <a href="/blog/" class="nav-link active">Blog</a>
+                <a href="/publications/" class="nav-link">Publications</a>
+            </nav>
+            <a href="https://github.com/rudyvdbrink" target="_blank" rel="noopener" class="github-link" aria-label="GitHub">
+                <img src="/static/images/github_logo.png" alt="" class="github-logo">
+            </a>
+        </header>
+
+        <main class="blog-main">
+            <article class="post">
+                <div class="post-head">
+                    <p class="eyebrow">Journal club</p>
+                    <h1 class="post-title">Journal club <em>week 49</em>, 2026.</h1>
+                    <p class="post-meta">
+                        <span>December 6, 2026</span>
+                        <span class="meta-sep">/</span>
+                        <span>Rudy van den Brink</span>
+                        <span class="meta-sep">/</span>
+                        <span>~6 min read</span>
+                    </p>
+                </div>
+
+                <div class="prose">
+                    <p>This week’s papers test agents in settings where an answer has to become an action. Two study embodied tasks, while the first measures whether GUI agents can click accurately within the time a human expert would need. Across all three, feedback and timing change the difficulty of problems that look easy in static form.</p>
+                    <p>I found the diagnostic results more useful than the top-line scores. Each paper includes comparisons that help locate the problem, from per-task human timing to identical puzzles shown in different formats.</p>
+
+                    <h2>Time to Ground: Can GUI Grounding Match Human Efficiency?</h2>
+
+                    <p><em>Chenhao Dang et al., arXiv, 2026.</em> <a href="https://arxiv.org/abs/2611.41659">arXiv:2611.41659</a></p>
+
+                    <p>GUI grounding is the repeated step of turning an instruction into a click, drag, or other target on a screen. Accuracy on a static screenshot misses two costs: the model may take too long, and the target may stop being valid while it thinks. The authors build ScreenSpot-Efficiency (SS-E) from 9,160 tasks in real screen recordings, covering 36 scenario types on six platforms. Of these, 4,011 are time-sensitive, including disappearing undo controls and collaborative interfaces. They also record mean completion times from 11 experts for every task in SS-E and four older benchmarks.</p>
+                    <p>Their H-GATE score combines correctness and elapsed time for each attempt, using the expert time for that task as the reference. A perfect run at expert speed scores 66.67 on the 0–100 scale; failed attempts consume time and lower the score. The evaluation covers 38 open-weight models, 87 configurations, five benchmarks, and seven GPU types. On H200 hardware, Qwen3.5-397B-A17B leads SS-E with 42.2% accuracy and an H-GATE of 43.0, against 99.0% and 66.2 for the human reference. Models come much closer to the reference on the older, mostly static benchmarks.</p>
+                    <p>The configuration experiments explain much of the gap. Thinking modes lower SS-E H-GATE in all three reported H200 pairs, and zooming lowers it in all nine pairs despite adding 2.65 to 9.75 accuracy points. Cutting visual-token budgets sometimes helps at 25% to 50% of the default, but fewer tokens can also run slower, and heavy cuts damage localization. The same UI-Venus-1.5-8B model keeps spatial accuracy near 37.7% across three RTX cards while H-GATE rises from 21.2 to 36.0 as latency falls. Expert timings are deliberately fast and the replay is open-loop, so the absolute scores depend on this protocol.</p>
+
+                    <h3>Relevance</h3>
+
+                    <p>This changes how I would compare GUI models: accuracy alone can favor a configuration that misses the action window, while mean latency hides which tasks were answered correctly. The per-task timings and cross-GPU results make model choice a joint question of task, serving stack, and response budget. The waiting experiment also shows that observing an interface at the right time is a separate skill from fast inference.</p>
+
+                    <h2>PuzzleMixEscape: Let Multimodal Large Language Models Explore, Think, and Act</h2>
+
+                    <p><em>Ran Chen, Haodong Wang &amp; Haojian Huang, arXiv, 2026.</em> <a href="https://arxiv.org/abs/2612.00725">arXiv:2612.00725</a></p>
+
+                    <p>PuzzleMixEscape places a first-person agent in OmniGibson rooms where clues, locks, and tools must be found and used in the right order. Its 94 human-validated levels contain 3,081 object instances. A two-by-two design crosses limited or extensive exploration with simple or complex puzzles, producing Easy, Medium-A, Medium-B, and Hard tiers. This separates search demands from puzzle difficulty rather than treating both as one difficulty scale.</p>
+                    <p>Six frontier models were tested with the same interface and action budgets; humans escaped every level. GPT-6-astra reached 97.4% on Easy, and GPT-6.1-sol reached 81.8% on Medium-B, where hard puzzles sit in compact spaces. On Hard, the best escape rate was 9.1%, shared by three models, while the other three scored zero. The authors also present the same math and logic puzzles as text, images, and room tasks. Mean solve rates fall from 97.9% and 95.4% in the first two formats to 54.3% in the rooms.</p>
+                    <p>The trajectories point to execution and state tracking. Failed runs still visit clue regions but spend about twice as long near them. Models retrieve or use their stated object in over 85% of successful interactions, yet take and use success rates top out at 50.3% and 39.2%, consistent with poor judgments about reach and object state. When text error messages are removed, they visually detect only 28.9% to 57.9% of failed actions, although they usually change approach after detecting one. CoordMem addresses the memory side with separate stores for the map, clues, pending tasks, and attempts. Giving the solver selected entries raises mean escape rate from 52.9% to 57.1%; giving it the full store gives no escape-rate gain.</p>
+
+                    <h3>Relevance</h3>
+
+                    <p>The controlled text, image, and room comparison is the part I would carry into other agent evaluations. A low embodied score need not imply weak puzzle reasoning, and a high puzzle score says little about search or physical execution. CoordMem’s result is a useful, modest test of memory design: relevance filtering helped, while adding more context did not. The remaining gap is large, so the 4.2-point gain should be read as a measurement of one component rather than a solution to the benchmark.</p>
+
+                    <h2>EmbodiVerse: Benchmarking General Physical Intelligence for Open-World Embodiments</h2>
+
+                    <p><em>Chengyang Li et al., arXiv, 2026.</em> <a href="https://arxiv.org/abs/2612.04362">arXiv:2612.04362</a></p>
+
+                    <p>EmbodiVerse expands robot evaluation from the usual laboratory arms to 143 embodiments and 1,000 tasks in engineering, transport, services, agriculture, and science. Examples include cranes, harvesters, surgical systems, soft robots, and orbital machines. Tasks are built in Newton and rendered in Isaac Sim, with instructions, camera and sensor feedback, and explicit outcome checks. An agent can issue direct control commands, write controllers in a sandbox, or train a policy through a common MCP interface.</p>
+                    <p>The disruption tests withhold URDF model files, alter or remove observations, delay commands, lock joints, or restrict motion. Their settings stay fixed and hidden during an attempt, forcing the agent to infer them from feedback. Ten models are evaluated on a 100-task subset, with four also run on 500 tasks and 120 disruption pairs each. GPT-6.2 Astra leads the 100-task set at 47.0% success. On the 500-task set, GPT-6 Astra and Claude Opus 5.5 reach 29.2% and 28.6%. Their success under combined disruptions is 25.0% each.</p>
+                    <p>The qualitative results are more informative than the averages. Models probe unfamiliar control mappings, combine force and joint readings with images, and assign different finger roles across hand designs. They also recover a fallen quadruped and drive a soft robot through a pipe. Precise contact alignment, fast balance corrections in aircraft and humanoids, and safe responses to changing loads remain weak. All results are simulated, some physics uses approximations, and simulation pauses while the model reasons, so these scores do not include real-time inference delays or sim-to-real transfer.</p>
+
+                    <h3>Relevance</h3>
+
+                    <p>I see this as a test of whether a foundation-model agent can learn the body it has been given during the episode, rather than a comparison of trained robot policies. That makes the disruption conditions as important as the task count. The successful probes show useful adaptation, and the low success rates set a limit on what can be claimed. The next step I would want is real-time evaluation on hardware, since paused simulation removes a central constraint on physical control.</p>
+
+                    <h2>Final notes</h2>
+
+                    <p>The strongest part of this week’s reading is the diagnosis. Static tests can leave a model looking competent right up to the point where it has to notice a missed click, revise a plan, or respond before a target disappears. These papers supply better ways to measure those steps, and their remaining errors are concrete enough to guide the next experiment.</p>
+
+                    <div class="post-cta">
+                        <p>
+                            <strong>Want to talk through what this week's research means for your own
+                            projects?</strong> I help teams turn state-of-the-art machine learning into
+                            working systems.
+                        </p>
+                        <a href="https://app.youform.com/forms/iegl3uw3" class="btn btn-primary" target="_blank" rel="noopener">Get in touch</a>
+                    </div>
+
+                    <a href="/blog/" class="back-link">All posts</a>
+                </div>
+            </article>
+        </main>
+
+        <footer id="footer">
+            <p>&copy; 2022&ndash;2026 Rudy van den Brink. All rights reserved.</p>
+            <nav class="footer-nav" aria-label="Footer">
+                <a href="/blog/">Blog</a>
+                <a href="/publications/">Publications</a>
+            </nav>
+        </footer>
+
+    </div>
+
+    <script src="/static/js/blog.js"></script>
+</body>
+</html>
