@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="From HiPPO and S4 to Mamba and Mamba-2, learn how state space models train in parallel, decode with fixed memory, and where recall breaks down.">
+    <meta name="keywords" content="state space models, Mamba, Mamba-2, S4, HiPPO, selective state spaces, sequence modeling, linear time models, recurrent memory">
+    <meta name="author" content="Rudy van den Brink">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://www.brinkdatascience.com/blog/state-space-models-mamba/">
+
+    <meta property="og:title" content="State Space Models: From S4 to Mamba and the Cost of Fixed-Size Memory">
+    <meta property="og:description" content="From HiPPO and S4 to Mamba and Mamba-2, learn how state space models train in parallel, decode with fixed memory, and where recall breaks down.">
+    <meta property="og:image" content="https://raw.githubusercontent.com/rudyvdbrink/rudyvdbrink.github.io/refs/heads/main/static/images/logo.png">
+    <meta property="og:url" content="https://www.brinkdatascience.com/blog/state-space-models-mamba/">
+    <meta property="og:type" content="article">
+
+    <title>State Space Models: From S4 to Mamba and the Cost of Fixed-Size Memory — Brink Data Science</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,700;1,400;1,700&family=Manrope:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="/static/css/global.css">
+    <link rel="stylesheet" href="/static/css/blog.css">
+    <link rel="icon" href="/static/images/logo_gray.png" type="image/png">
+
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-QK4YEWQVJJ"></script>
+    <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-QK4YEWQVJJ');
+    </script>
+
+    <!-- Structured Data -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BlogPosting",
+      "headline": "State Space Models: From S4 to Mamba and the Cost of Fixed-Size Memory",
+      "description": "From HiPPO and S4 to Mamba and Mamba-2, learn how state space models train in parallel, decode with fixed memory, and where recall breaks down.",
+      "author": {
+        "@type": "Person",
+        "name": "Rudy van den Brink"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "Brink Data Science",
+        "url": "https://www.brinkdatascience.com"
+      },
+      "datePublished": "2026-12-07",
+      "mainEntityOfPage": "https://www.brinkdatascience.com/blog/state-space-models-mamba/"
+    }
+    </script>
+</head>
+
+<body>
+    <div class="page-content">
+
+        <header id="banner">
+            <a href="/" class="wordmark" aria-label="Brink Data Science — home">
+                <span class="wordmark-brink">Brink</span>
+                <span class="wordmark-node" aria-hidden="true"></span>
+                <span class="wordmark-rest">Data Science</span>
+            </a>
+            <nav aria-label="Primary">
+                <a href="/#home" class="nav-link">Home</a>
+                <a href="/#portfolio" class="nav-link">Work</a>
+                <a href="/#contact" class="nav-link">Contact</a>
+                <a href="/blog/" class="nav-link active">Blog</a>
+                <a href="/publications/" class="nav-link">Publications</a>
+            </nav>
+            <a href="https://github.com/rudyvdbrink" target="_blank" rel="noopener" class="github-link" aria-label="GitHub">
+                <img src="/static/images/github_logo.png" alt="" class="github-logo">
+            </a>
+        </header>
+
+        <main class="blog-main">
+            <article class="post">
+                <div class="post-head">
+                    <p class="eyebrow">Concepts</p>
+                    <h1 class="post-title">State space models: From S4 to Mamba and the cost of fixed-size <em>memory</em>.</h1>
+                    <p class="post-meta">
+                        <span>December 7, 2026</span>
+                        <span class="meta-sep">/</span>
+                        <span>Rudy van den Brink</span>
+                        <span class="meta-sep">/</span>
+                        <span>~11 min read</span>
+                    </p>
+                </div>
+
+                <div class="prose">
+                    <p>When I first read S4 and Mamba back to back, the continuous-time notation hid what was, for me, the useful mental model. A structured state space model is a linear recurrent layer with a carefully designed state transition. The design makes it possible to train across a whole sequence without executing an ordinary RNN loop. At generation time, the same layer keeps one recurrent state per sequence instead of a key-value cache that grows with the prompt.</p><p>That saves memory and decoding work, but it also fixes the amount of information available to future tokens. Understanding that bargain explains both the appeal of Mamba and the cases where attention still wins. Here I follow the line from HiPPO to S4, selective state spaces, and Mamba-2, then turn to recall tests and model choice.</p>
+
+                    <h2>A sequence model as a state update</h2>
+
+                    <p>Start with the continuous system used in S4: <code>h'(t) = A h(t) + B u(t)</code> and <code>y(t) = C h(t) + D u(t)</code>. The input <code>u(t)</code> changes a latent state <code>h(t)</code>, and the output reads that state. In a neural network, the matrices are learned, <code>D</code> acts as a skip connection, and separate state space systems can process separate feature channels.</p><p>Tokens arrive at discrete positions, so the system is discretized with a step size <code>delta</code>. Zero-order hold gives <code>A_bar = exp(delta A)</code>, with a corresponding transformation for <code>B</code>. The result is the recurrence <code>h_t = A_bar h_(t-1) + B_bar u_t</code> and <code>y_t = C h_t</code>. A minimal diagonal version looks like this:</p><pre data-lang="python">def ssm_step(h, u, a, b, c):
+                        h = a * h + b * u
+                        y = c * h
+                        return h, y</pre><p>The transition is linear in the previous state and current input. The full network is not linear, since embeddings, projections, gates, and nonlinearities surround these layers. Stacking linear recurrences with those components gives a deep sequence model without an attention matrix.</p><p>Two efficiency claims follow, and they should be kept separate. First, total work can scale linearly with sequence length rather than quadratically. Second, decoding one more token requires a state whose size does not grow with the number of earlier tokens. Fixed here means independent of sequence length, not small: the state still scales with batch size, channel count, state dimension, and number of layers.</p><p>The Python loop above illustrates decoding, not an efficient training implementation. Full attention parallelizes token interactions during training but performs pairwise work and retains keys and values for generation (<a href="https://arxiv.org/abs/1706.03762">Vaswani et al., 2017</a>). A state space model also needs a parallel training algorithm, otherwise its linear operation count comes with a slow sequential loop.</p>
+
+                    <h2>HiPPO and S4 make the recurrence useful</h2>
+
+                    <p>A randomly initialized transition matrix is a poor starting point. Repeated multiplication can wash out early inputs or amplify the state, and nothing in a generic matrix tells it how to represent a long history. HiPPO addresses this by treating memory as online function approximation. Instead of retaining samples, the state stores coefficients of a polynomial approximation to the input history. A measure determines which parts of the past receive weight, and the coefficients can be maintained with a linear recurrence (<a href="https://arxiv.org/abs/2008.07669">Gu et al., 2020</a>). The LegS variant scales its measure with elapsed time, giving it a way to represent the full history without a fixed memory window.</p><p>S4 combines this initialization with a parameterization that makes computation cheap. Its normal-plus-low-rank representation allows stable diagonalization and reduces construction of the long convolution kernel to structured numerical operations. The earlier linear state space approach required work quadratic in state size at every step; S4 obtains near-linear sequence computation and linear recurrent updates (<a href="https://arxiv.org/abs/2111.00396">Gu, Goel &amp; Ré, 2022</a>).</p><p>The key computational trick is that fixed recurrent dynamics can be unrolled into a convolution. With zero initial state, <code>y_t = sum_s C A_bar^(t-s) B_bar u_s</code>. The coefficients <code>C B_bar, C A_bar B_bar, C A_bar^2 B_bar, ...</code> form one global causal filter. Training can evaluate that filter for the whole sequence with convolution algorithms. Autoregressive inference can switch back to the recurrence and carry only the latest state. These are two algorithms for the same map.</p><p>This gave S4 strong results on long-sequence tasks, including 91% accuracy on sequential CIFAR-10 and much faster autoregressive generation than the vanilla Transformer baselines used in the paper. Those figures describe the 2022 comparison, not a current serving benchmark, but the representation remains useful.</p><p>S4 is linear time-invariant: <code>A</code>, <code>B</code>, <code>C</code>, and <code>delta</code> stay fixed across positions. The same filter therefore applies regardless of token content. That works well for many continuous signals, yet text often requires a different decision at each token: retain this identifier, ignore this filler, or reset at a document boundary.</p>
+
+                    <h2>Mamba lets the token control the memory</h2>
+
+                    <p>Mamba changes the fixed SSM into a selective one. At each position, learned projections compute <code>B_t</code>, <code>C_t</code>, and <code>delta_t</code> from the input, while <code>A</code> remains a learned structured parameter. The three input-dependent terms have distinct roles: <code>B_t</code> controls how the token enters the state, <code>C_t</code> controls how the state is read, and <code>delta_t</code> changes the transition through discretization. A small step tends to preserve the old state and ignore the current input; a large step can overwrite old content and emphasize the current token (<a href="https://arxiv.org/abs/2312.00752">Gu &amp; Dao, 2023</a>).</p><p>The selective-copy task shows why this matters. Ordinary copying with a fixed delay can be solved by a fixed convolution kernel. If relevant tokens occur at irregular positions among distractors, the model must decide from content which tokens deserve storage. Mamba also tests induction, where a model sees a key-value pattern and later uses a repeated key to recover the value.</p><p>Selectivity removes the single time-invariant convolution. Mamba replaces it with a parallel scan, using the associativity of the recurrence to compute chunks efficiently. Its fused implementation performs discretization and state updates in fast GPU memory, avoids writing the expanded state tensor to high-bandwidth memory, and recomputes intermediates during backpropagation. The implementation is part of the method. A framework loop with the same asymptotic work can be much slower because it launches many kernels and moves large tensors.</p><p>The surrounding Mamba block also differs from S4's usual placement in a network. It combines input projections, a short convolution, the selective SSM, and multiplicative gating in one repeated block, without alternating every sequence mixer with a separate MLP. When comparing architectures, I would keep that block design separate from the contribution of selection itself.</p>
+
+                    <h2>Mamba-2 connects scans to attention-like matrix forms</h2>
+
+                    <p>Mamba-2 starts from a useful observation: a selective recurrence also defines a matrix transformation over the sequence. Each output is a weighted sum of earlier inputs, with weights determined by products of transition terms. The resulting lower-triangular matrix is semiseparable, which means its off-diagonal blocks have bounded rank. Structured state space duality connects this matrix view to linear attention and supplies several ways to evaluate the same operation (<a href="https://arxiv.org/abs/2405.21060">Dao &amp; Gu, 2024</a>).</p><p>The pure recurrent form has linear sequence complexity. Direct evaluation of the matrix form is quadratic but maps well to matrix-multiplication hardware. The SSD algorithm divides the sequence into chunks, uses matrix operations within them, and carries recurrent states between them. This reduces the disadvantage that a scan has against highly optimized attention kernels.</p><p>Mamba-2 also restricts each transition to a scalar times the identity within a head and uses larger head dimensions. That gives up some per-channel variation in exchange for larger states and more matrix multiplication. The authors report a 2&ndash;8 times faster SSD implementation than their optimized Mamba selective scan, with results depending on sequence length and hardware.</p><p>The three computational patterns are now easier to place:</p><ul><li>Full attention performs pairwise interactions during prefill and stores a key-value cache that grows during decoding.</li><li>Time-invariant S4 can train through a global convolution and decode through a fixed-size recurrence.</li><li>Selective Mamba uses a scan or chunked SSD computation and also decodes through a fixed-size recurrence.</li></ul><p>The attention analogy does not give Mamba-2 softmax attention's direct lookup over all stored token representations. Its matrix entries still arise from products through a compressed state. The algorithm changed; the information constraint did not.</p>
+
+                    <h2>What a fixed-size state cannot retain</h2>
+
+                    <p>Compression is the central limitation. If two different prefixes produce the same recurrent state, every later prediction conditioned only on that state must treat them identically. Exact copying of arbitrary strings exposes this directly: once the required input contains more information than the state can encode, some strings must be confused. Jelassi et al. formalize that bound for generalized state space models and find corresponding gaps between Transformers and Mamba on copying and context retrieval (<a href="https://arxiv.org/abs/2402.01032">Jelassi et al., 2024</a>).</p><p>One of their task variants is especially instructive. When the lookup key appears before the sequence, a recurrent model can watch for that key online and retain only the answer. When the key is supplied after the sequence, the model must preserve enough of the whole input to answer any later query. The second version demands much more memory. Both are long-context tasks, but only one requires broad retention.</p><p>Associative-recall experiments give a related measurement. Arora et al. trained attention and gated-convolution models and found that repeated in-context associations accounted for 82% of the average perplexity gap, despite forming 6.4% of evaluated tokens. Their multi-query associative-recall test places many keys and queries at varying positions, which exposes limits hidden by a single query at a fixed location (<a href="https://arxiv.org/abs/2312.04927">Arora et al., 2024</a>). That study concerns earlier gated-convolution architectures rather than Mamba. Mamba's input-dependent transitions address one cause of the gap, not the fixed-capacity bound.</p><p>For my own evaluations, I would include more than a single needle hidden in filler:</p><ul><li>Vary the number of key-value pairs, queries, and distractors independently.</li><li>Measure accuracy by retrieval distance and by position within the context.</li><li>Include random strings or rare identifiers so language statistics cannot supply the answer.</li><li>Test lengths beyond training and report exact sequence copying separately from question answering.</li><li>Compare overall perplexity with a slice containing repeated in-context associations.</li></ul><p>A long supported context says that the recurrence can continue. It does not say that an arbitrary early detail survives. Tasks with a compact sufficient state, such as tracking a mode or accumulating a statistic, fit this architecture much better than arbitrary lookup.</p>
+
+                    <h2>Choosing between SSMs, attention, and hybrids</h2>
+
+                    <p>I would start from the information required by the task. A pure SSM is a reasonable candidate for streaming audio, sensor data, genomic sequences, and other workloads where the model can learn what summary to carry and decode memory must stay bounded. It is also useful when many concurrent generations would otherwise make key-value caches dominate serving memory.</p><p>Attention remains the simpler choice for exact copying, retrieval among many arbitrary items, and few-shot patterns whose format must be recovered from examples. Its cache buys access to earlier representations with memory that grows with context length. A larger context window still needs retrieval evaluation, since neither architecture guarantees reliable use of every token.</p><p>A hybrid assigns most sequence mixing to SSM layers and keeps some attention layers for lookup. Jamba uses one attention layer for every seven Mamba layers in its released configuration. The authors report an eightfold reduction in key-value cache memory relative to the corresponding all-attention design, alongside competitive task results (<a href="https://arxiv.org/abs/2403.19887">Lieber et al., 2024</a>). I would treat that ratio as a hyperparameter tied to retrieval demand and serving cost, not as a general constant.</p><p>For a fair architecture comparison, I would check five details:</p><ol><li>Match training tokens, parameter count, tokenizer, and optimization before attributing a quality difference to the sequence mixer.</li><li>Measure prefill and decoding separately, at several context lengths and batch sizes. Include kernel efficiency and host overhead.</li><li>Calculate the complete recurrent cache across layers, including convolution states, rather than quoting only one layer's state dimension.</li><li>Reset states at document and episode boundaries when sequences are packed, unless cross-boundary context is intended.</li><li>Ablate state size and the fraction of attention layers, then evaluate recall alongside perplexity.</li></ol><p>I read an SSM claim by separating the cost of the state update from the information the state must preserve. HiPPO and S4 supplied useful long-memory transitions and efficient dual representations. Mamba added content-dependent control, and Mamba-2 made that control friendlier to matrix-multiplication hardware. Those advances change the cost and quality of compression. They do not remove its limit, which is why the choice between a recurrent state, an attention cache, and a mixture belongs in the task evaluation.</p>
+
+                    <h2>Sources and further reading</h2>
+                    <h3>Memory and structured state spaces</h3>
+                    <ul>
+                        <li>Gu et al. (2020). <a href="https://arxiv.org/abs/2008.07669" target="_blank" rel="noopener">HiPPO: Recurrent Memory with Optimal Polynomial Projections</a>. NeurIPS 2020.</li>
+                        <li>Gu, Goel &amp; Ré (2022). <a href="https://arxiv.org/abs/2111.00396" target="_blank" rel="noopener">Efficiently Modeling Long Sequences with Structured State Spaces</a>. ICLR 2022.</li>
+                        <li>Gu &amp; Dao (2023). <a href="https://arxiv.org/abs/2312.00752" target="_blank" rel="noopener">Mamba: Linear-Time Sequence Modeling with Selective State Spaces</a>.</li>
+                        <li>Dao &amp; Gu (2024). <a href="https://arxiv.org/abs/2405.21060" target="_blank" rel="noopener">Transformers are SSMs: Generalized Models and Efficient Algorithms Through Structured State Space Duality</a>. ICML 2024.</li>
+                    </ul>
+                    <h3>Attention and hybrid architectures</h3>
+                    <ul>
+                        <li>Vaswani et al. (2017). <a href="https://arxiv.org/abs/1706.03762" target="_blank" rel="noopener">Attention Is All You Need</a>. NeurIPS 2017.</li>
+                        <li>Lieber et al. (2024). <a href="https://arxiv.org/abs/2403.19887" target="_blank" rel="noopener">Jamba: A Hybrid Transformer-Mamba Language Model</a>.</li>
+                    </ul>
+                    <h3>Recall and copying limits</h3>
+                    <ul>
+                        <li>Arora et al. (2024). <a href="https://arxiv.org/abs/2312.04927" target="_blank" rel="noopener">Zoology: Measuring and Improving Recall in Efficient Language Models</a>. ICLR 2024.</li>
+                        <li>Jelassi et al. (2024). <a href="https://arxiv.org/abs/2402.01032" target="_blank" rel="noopener">Repeat After Me: Transformers are Better than State Space Models at Copying</a>. ICML 2024.</li>
+                    </ul>
+
+                    <div class="post-cta">
+                        <p>
+                            <strong>Want to talk through what this week's research means for your own
+                            projects?</strong> I help teams turn state-of-the-art machine learning into
+                            working systems.
+                        </p>
+                        <a href="https://app.youform.com/forms/iegl3uw3" class="btn btn-primary" target="_blank" rel="noopener">Get in touch</a>
+                    </div>
+
+                    <a href="/blog/" class="back-link">All posts</a>
+                </div>
+            </article>
+        </main>
+
+        <footer id="footer">
+            <p>&copy; 2022&ndash;2026 Rudy van den Brink. All rights reserved.</p>
+            <nav class="footer-nav" aria-label="Footer">
+                <a href="/blog/">Blog</a>
+                <a href="/publications/">Publications</a>
+            </nav>
+        </footer>
+
+    </div>
+
+    <script src="/static/js/blog.js"></script>
+</body>
+</html>
