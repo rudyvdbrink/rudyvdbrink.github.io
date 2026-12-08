@@ -84,6 +84,10 @@ body {
        hiding the mobile address bar never exposes an unpainted gap at the bottom. */
     height: 100vh;
     height: 100lvh;
+    /* If a page ever ends up wider than the screen, a phone lays fixed boxes
+       out in a viewport larger than 100lvh (the page zoomed out to fit).
+       Follow that viewport so the backdrop still reaches its bottom edge. */
+    min-height: 100%;
     z-index: -1;
     /* Teal glow size: 1400px wide on large desktops (~2200px viewports),
        shrinking in proportion on laptops (64vw) so it covers the same share

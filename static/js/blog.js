@@ -16,8 +16,8 @@ document.addEventListener('DOMContentLoaded', function () {
     // ---- Copy button on code blocks ----
     if (navigator.clipboard) {
         document.querySelectorAll('.prose pre').forEach(pre => {
-            const code = pre.querySelector('code');
-            if (!code) return;
+            // A block may be written without an inner <code>; copy the <pre> then.
+            const code = pre.querySelector('code') || pre;
 
             // The <pre> is the horizontal scroll container, so a button inside
             // it drifts with the code. Wrap it in a static box and hang the

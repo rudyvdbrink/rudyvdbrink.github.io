@@ -15,6 +15,12 @@
 .blog-main {
     padding-top: var(--banner-h);
     min-height: 70vh;
+    /* Nothing in a post may widen the page. On phones a page wider than the
+       screen can be zoomed out and panned, which lets the fixed banner slide
+       out of view and leaves the fixed background short of the bottom edge.
+       Content is kept inside the column below (wrapping inline code, long
+       words); this clips whatever still escapes instead of letting it scroll. */
+    overflow-x: clip;
 }
 
 /* ---------- Blog index: post list ---------- */
@@ -112,6 +118,8 @@
     color: var(--prose);
     font-size: 1.02rem;
     line-height: 1.75;
+    /* A long URL or identifier breaks rather than sticking out of the column */
+    overflow-wrap: break-word;
 }
 
 .prose p { margin: 0 0 1.35rem; }
@@ -157,7 +165,10 @@
     margin: 2.5rem 0;
 }
 
-/* Inline code */
+/* Inline code. It wraps like the text around it: a chip that could not break
+   (white-space: nowrap) is wider than a phone's column once it runs past ~35
+   characters, and pushed the whole page wider than the screen. Each wrapped
+   piece keeps its own border and padding. */
 .prose code {
     font-family: var(--font-mono);
     font-size: 0.86em;
@@ -166,10 +177,12 @@
     border-radius: 5px;
     padding: 0.08em 0.35em;
     color: var(--ivory);
-    white-space: nowrap;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
 }
 
-/* Code blocks */
+/* Code blocks. The type is set on the <pre> so that a block written without
+   an inner <code> looks the same as one with it. */
 .prose pre {
     position: relative;
     background: var(--bg-1);
@@ -178,15 +191,21 @@
     padding: 1.1rem 1.2rem;
     margin: 0 0 1.35rem;
     overflow-x: auto;
+    font-family: var(--font-mono);
+    font-size: 0.84rem;
+    line-height: 1.6;
+    color: var(--prose);
+    white-space: pre;
+    overflow-wrap: normal;
+    tab-size: 4;
 }
 .prose pre code {
     background: none;
     border: none;
     padding: 0;
-    white-space: pre;
-    font-size: 0.84rem;
-    line-height: 1.6;
-    color: var(--prose);
+    font: inherit;
+    color: inherit;
+    white-space: inherit;
     display: block;
 }
 

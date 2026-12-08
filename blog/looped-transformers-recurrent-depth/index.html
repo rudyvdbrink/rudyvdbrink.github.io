@@ -122,11 +122,11 @@
                     <h2>The training recipe decides whether extra loops help</h2>
 
                     <p>In code the loop is four lines:</p>
-                    <pre data-lang="python">e = prelude(x)       # embed the input tokens
-                    s = randn_like(e)    # random initial latent state
-                    for i in range(r):   # r sampled per batch during training
-                        s = core(e, s)   # one shared block, reused every iteration
-                    p = coda(s)          # decode the final state to logits</pre>
+                    <pre data-lang="python"><code>e = prelude(x)       # embed the input tokens
+s = randn_like(e)    # random initial latent state
+for i in range(r):   # r sampled per batch during training
+    s = core(e, s)   # one shared block, reused every iteration
+p = coda(s)          # decode the final state to logits</code></pre>
                     <p>Getting it to train is the work, and the published recipes read like a list of things that went wrong first.</p>
                     <ul>
                     <li><strong>Stability.</strong> A shared block iterated many times has failure patterns a plain stack never sees. Huginn's first large run collapsed: the correlation between token hidden states went to 1.0, meaning the model predicted the same state everywhere. A second run stayed stable but learned to ignore the incoming state, so one iteration scored the same as thirty-two. The fixes were a sandwich normalization layout, re-injecting the input at every step, careful initialization of the output projections, and a lower learning rate.</li>
