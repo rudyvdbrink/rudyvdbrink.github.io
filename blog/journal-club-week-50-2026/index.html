@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Journal club on Coding2Anything, Vidu S3, and 3D coding: executable interfaces, streaming video, and evaluation after edits.">
+    <meta name="keywords" content="coding agents, executable programs, Vidu S3, real-time video generation, code-driven gaming, 3D coding, parametric CAD, counterfactual evaluation, world models">
+    <meta name="author" content="Rudy van den Brink">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://www.brinkdatascience.com/blog/journal-club-week-50-2026/">
+
+    <meta property="og:title" content="Journal Club Week 50, 2026">
+    <meta property="og:description" content="Journal club on Coding2Anything, Vidu S3, and 3D coding: executable interfaces, streaming video, and evaluation after edits.">
+    <meta property="og:image" content="https://raw.githubusercontent.com/rudyvdbrink/rudyvdbrink.github.io/refs/heads/main/static/images/logo.png">
+    <meta property="og:url" content="https://www.brinkdatascience.com/blog/journal-club-week-50-2026/">
+    <meta property="og:type" content="article">
+
+    <title>Journal Club Week 50, 2026 — Brink Data Science</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,700;1,400;1,700&family=Manrope:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="/static/css/global.css">
+    <link rel="stylesheet" href="/static/css/blog.css">
+    <link rel="icon" href="/static/images/logo_gray.png" type="image/png">
+
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-QK4YEWQVJJ"></script>
+    <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-QK4YEWQVJJ');
+    </script>
+
+    <!-- Structured Data -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BlogPosting",
+      "headline": "Journal Club Week 50, 2026",
+      "description": "Journal club on Coding2Anything, Vidu S3, and 3D coding: executable interfaces, streaming video, and evaluation after edits.",
+      "author": {
+        "@type": "Person",
+        "name": "Rudy van den Brink"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "Brink Data Science",
+        "url": "https://www.brinkdatascience.com"
+      },
+      "datePublished": "2026-12-13",
+      "mainEntityOfPage": "https://www.brinkdatascience.com/blog/journal-club-week-50-2026/"
+    }
+    </script>
+</head>
+
+<body>
+    <div class="page-content">
+
+        <header id="banner">
+            <a href="/" class="wordmark" aria-label="Brink Data Science — home">
+                <span class="wordmark-brink">Brink</span>
+                <span class="wordmark-node" aria-hidden="true"></span>
+                <span class="wordmark-rest">Data Science</span>
+            </a>
+            <nav aria-label="Primary">
+                <a href="/#home" class="nav-link">Home</a>
+                <a href="/#portfolio" class="nav-link">Work</a>
+                <a href="/#contact" class="nav-link">Contact</a>
+                <a href="/blog/" class="nav-link active">Blog</a>
+                <a href="/publications/" class="nav-link">Publications</a>
+            </nav>
+            <a href="https://github.com/rudyvdbrink" target="_blank" rel="noopener" class="github-link" aria-label="GitHub">
+                <img src="/static/images/github_logo.png" alt="" class="github-logo">
+            </a>
+        </header>
+
+        <main class="blog-main">
+            <article class="post">
+                <div class="post-head">
+                    <p class="eyebrow">Journal club</p>
+                    <h1 class="post-title">Journal club <em>week 50</em>, 2026.</h1>
+                    <p class="post-meta">
+                        <span>December 13, 2026</span>
+                        <span class="meta-sep">/</span>
+                        <span>Rudy van den Brink</span>
+                        <span class="meta-sep">/</span>
+                        <span>~6 min read</span>
+                    </p>
+                </div>
+
+                <div class="prose">
+                    <p>This week’s reading is about models that write or use executable structure. <strong>Coding2Anything</strong> surveys that idea across seven domains, <strong>3D Coding</strong> develops it for spatial content, and <strong>Vidu S3</strong> implements one version in a game system where code controls behavior and a video model controls appearance.</p><p>I kept coming back to evaluation. Execution shows that a program ran; it does not show that the result met the request or survived a later edit. These papers offer several ways to test those properties.</p>
+
+                    <h2>Coding2Anything</h2>
+
+                    <p><em>Ke Wang et al., arXiv, 2026.</em> <a href="https://arxiv.org/abs/2612.11844">arXiv:2612.11844</a></p>
+
+                    <p>This survey treats generated code as an interface between a general model and a domain runtime. The program can be the deliverable, a specification for a tool to execute, or glue that coordinates several tools. The authors review 92 selected entries (39 systems and methods, 53 benchmarks) across software engineering, web operation, documents and data, audio and video, CAD and 3D, games and simulation, and scientific workflows, with a separate register of 129 benchmarks.</p><p>The useful distinction is between running code and completing the task. A traceback can guide a repair, but acceptance also needs independent checks on artifact quality, interaction outcome, long-horizon completion, and preservation of requirements after edits. The survey covers planning, program representations, search, harnesses, execution feedback, training from trajectories, and memory. Its evaluation advice is to hold the model, task, tools, and budget fixed when comparing interfaces, and to vary the harness or training procedure in separate comparisons.</p><p>The collected comparisons show why those controls matter. In ComCADBench, the tested GPT-5 screen route completed 0 of 100 AutoCAD sketches, while a Python route through COM completed 33, but the interaction protocols differed, so this compares configurations rather than isolating the interface. On VAO-Bench, a pixel route was faster (154.2 versus 300 seconds) and produced better visual quality, while the code route scored higher on dependent updates (0.664 versus 0.527). The survey also discusses reuse: an authored procedure pays off only when later runs recover its setup, review, and maintenance costs.</p>
+
+                    <h3>Relevance</h3>
+
+                    <p>This gives me a better checklist for reading coding-agent results. I want the executor and action budget stated beside the model name, and I want a second-request test that checks old constraints as well as the new edit. The cross-domain taxonomy also makes it easier to see when a script adds capability and when a typed call or direct generator would be simpler.</p>
+
+                    <h2>Vidu S3: Real-Time Interaction, Editing, and Code-Driven Gaming</h2>
+
+                    <p><em>Jintao Zhang et al., arXiv, 2026.</em> <a href="https://arxiv.org/abs/2612.05429">arXiv:2612.05429</a></p>
+
+                    <p>Vidu S3 contains three related streaming systems. Avatar generates a speaking character from speech, text, and visual references, with a vision-language planner and a state machine that tracks actions, held objects, pose, and reference changes. Editing modifies an incoming stream while retaining source timing and audio. Game lets coding agents create and patch game logic during play; the engine supplies low-fidelity RGB frames, and a neural renderer adds texture and lighting using a separate style image. The game patches are applied without resetting the session.</p><p>The video backbone is a diffusion transformer with sparse mixture-of-experts feed-forward layers; the avatar model has more than 130 billion parameters. Training starts with a bidirectional model, then switches to block-causal attention and Self-Replay Forcing so the model learns from its own generated history. A one-step streaming refiner produces the high-resolution output. The editor and game renderer use frame-aligned attention, tying each target frame to the source or gameplay frame at the same time index. For games, RGB proxies carry layout, motion, camera movement, and basic clothing colors, including those of characters introduced after play begins.</p><p>The reported system reaches real-time 1080p output on consumer GPUs through W4A8 quantization, layer-specific attention approximations, fused kernels, CUDA Graphs, and multi-GPU parallelism. Avatar produces roughly 0.5-second chunks. In the authors’ evaluations, Avatar ranks first overall on all seven tasks in their in-house benchmark, Editing has the highest overall scores among compared systems on RefVIE-Bench and TryAny-Bench, and human raters prefer Game to each of seven baselines in head-to-head tests. All three systems also support synchronized stereo output.</p>
+
+                    <h3>Relevance</h3>
+
+                    <p>The game architecture is the most useful part for me. Keeping rules and persistent state in code gives the system something deterministic to inspect and patch, while the renderer can spend its capacity on appearance. The choice of RGB rather than depth or segmentation is a small but important detail: new characters bring their own basic colors into the conditioning stream. The inference sections also show that real-time performance depends as much on quantization, kernels, and parallelism as on the architecture.</p>
+
+                    <h2>3D Coding: Foundations, Representations, Methods, Benchmarks, and Applications</h2>
+
+                    <p><em>Junwei He et al., arXiv, 2026.</em> <a href="https://arxiv.org/abs/2612.17181">arXiv:2612.17181</a></p>
+
+                    <p>This survey argues that meshes, radiance fields, and Gaussian splats omit the construction rules needed for controlled editing and simulation. A stretched mesh can turn circular bolt holes into ellipses, and a fused cabinet model has no hinge axis to actuate. The proposed alternative is a program executed by a host such as a CAD kernel, Blender, a browser, or a physics simulator. Eight representation families cover sketches and vector graphics, parametric CAD, procedural geometry, materials, articulation and physics, interactive scenes, animation and cameras, and world-state transitions.</p><p>The authors organize generation, inverse reconstruction, stateful editing, and library learning across more than 500 core works. They connect supervised fine-tuning and execution-filtered distillation with reinforcement learning from verifiable rewards, differentiable or symbolic search, and multi-turn agents that read tracebacks, geometric measurements, renders, and simulation results. The historical account runs from grammars and constructive solid geometry to native host code and persistent Code World Models. The catalog contains 50 datasets and 71 benchmarks.</p><p>The evaluation section is the strongest contribution. Four factors distort comparisons: dropping programs that fail to execute, giving some methods extra target information, reusing procedural templates across test items, and normalizing geometry differently. Across those 71 suites, the authors find only one that even partly checks new programs under counterfactual edits. The proposed protocol declares the design intent, applies held-out edits, re-executes the program, and checks both the requested change and the properties that should remain fixed. It also recommends paired comparisons on common-success subsets so quality scores are not inflated by execution filtering.</p>
+
+                    <h3>Relevance</h3>
+
+                    <p>This changes how I would evaluate a text-to-CAD or scene-generation system. A good Chamfer distance on the initial shape says little about whether a hole position is tied to plate width or frozen as a constant. Asking for a second size and measuring the untouched bore, bolt circle, and clearances tests the property I need. The same protocol applies to materials, hinges, and scene layouts.</p>
+
+                    <h2>Final notes</h2>
+
+                    <p>The main lesson I took from the surveys is to budget for revision when reporting results. First-attempt quality, execution rate, and render fidelity are useful measurements, but they leave out the work of maintaining an artifact once requirements change.</p><p>Vidu S3 also shows how much of a streaming system sits outside the base model: data construction, state tracking, quantization, and kernel engineering all shape the result. I would like to see the game preference tests complemented by longer sessions that measure rule consistency and recovery after a patch breaks an existing rule.</p>
+
+                    <div class="post-cta">
+                        <p>
+                            <strong>Want to talk through what this week's research means for your own
+                            projects?</strong> I help teams turn state-of-the-art machine learning into
+                            working systems.
+                        </p>
+                        <a href="https://app.youform.com/forms/iegl3uw3" class="btn btn-primary" target="_blank" rel="noopener">Get in touch</a>
+                    </div>
+
+                    <a href="/blog/" class="back-link">All posts</a>
+                </div>
+            </article>
+        </main>
+
+        <footer id="footer">
+            <p>&copy; 2022&ndash;2026 Rudy van den Brink. All rights reserved.</p>
+            <nav class="footer-nav" aria-label="Footer">
+                <a href="/blog/">Blog</a>
+                <a href="/publications/">Publications</a>
+            </nav>
+        </footer>
+
+    </div>
+
+    <script src="/static/js/blog.js"></script>
+</body>
+</html>
