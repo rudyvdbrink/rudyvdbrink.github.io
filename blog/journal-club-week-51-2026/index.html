@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Journal club on panoramic latent prediction, verifiable AI research in physics, and LingSante-3.1-flash for medical reasoning and agents.">
+    <meta name="keywords" content="journal club, machine learning, panoramic vision, JEPA, AI research agents, physics benchmark, medical LLM, mixture of experts">
+    <meta name="author" content="Rudy van den Brink">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://www.brinkdatascience.com/blog/journal-club-week-51-2026/">
+
+    <meta property="og:title" content="Journal Club Week 51, 2026">
+    <meta property="og:description" content="Journal club on panoramic latent prediction, verifiable AI research in physics, and LingSante-3.1-flash for medical reasoning and agents.">
+    <meta property="og:image" content="https://raw.githubusercontent.com/rudyvdbrink/rudyvdbrink.github.io/refs/heads/main/static/images/logo.png">
+    <meta property="og:url" content="https://www.brinkdatascience.com/blog/journal-club-week-51-2026/">
+    <meta property="og:type" content="article">
+
+    <title>Journal Club Week 51, 2026 — Brink Data Science</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,700;1,400;1,700&family=Manrope:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="/static/css/global.css">
+    <link rel="stylesheet" href="/static/css/blog.css">
+    <link rel="icon" href="/static/images/logo_gray.png" type="image/png">
+
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-QK4YEWQVJJ"></script>
+    <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-QK4YEWQVJJ');
+    </script>
+
+    <!-- Structured Data -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BlogPosting",
+      "headline": "Journal Club Week 51, 2026",
+      "description": "Journal club on panoramic latent prediction, verifiable AI research in physics, and LingSante-3.1-flash for medical reasoning and agents.",
+      "author": {
+        "@type": "Person",
+        "name": "Rudy van den Brink"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "Brink Data Science",
+        "url": "https://www.brinkdatascience.com"
+      },
+      "datePublished": "2026-12-20",
+      "mainEntityOfPage": "https://www.brinkdatascience.com/blog/journal-club-week-51-2026/"
+    }
+    </script>
+</head>
+
+<body>
+    <div class="page-content">
+
+        <header id="banner">
+            <a href="/" class="wordmark" aria-label="Brink Data Science — home">
+                <span class="wordmark-brink">Brink</span>
+                <span class="wordmark-node" aria-hidden="true"></span>
+                <span class="wordmark-rest">Data Science</span>
+            </a>
+            <nav aria-label="Primary">
+                <a href="/#home" class="nav-link">Home</a>
+                <a href="/#portfolio" class="nav-link">Work</a>
+                <a href="/#contact" class="nav-link">Contact</a>
+                <a href="/blog/" class="nav-link active">Blog</a>
+                <a href="/publications/" class="nav-link">Publications</a>
+            </nav>
+            <a href="https://github.com/rudyvdbrink" target="_blank" rel="noopener" class="github-link" aria-label="GitHub">
+                <img src="/static/images/github_logo.png" alt="" class="github-logo">
+            </a>
+        </header>
+
+        <main class="blog-main">
+            <article class="post">
+                <div class="post-head">
+                    <p class="eyebrow">Journal club</p>
+                    <h1 class="post-title">Journal club <em>week 51</em>, 2026.</h1>
+                    <p class="post-meta">
+                        <span>December 20, 2026</span>
+                        <span class="meta-sep">/</span>
+                        <span>Rudy van den Brink</span>
+                        <span class="meta-sep">/</span>
+                        <span>~8 min read</span>
+                    </p>
+                </div>
+
+                <div class="prose">
+                    <p>This week I read three papers where the structure of the problem supplies much of the supervision. For panoramic vision, that structure is the known correspondence between viewing rays under rotation. For research agents and medical workflows, it comes from checkers, records, and executable environments.</p><p>The first paper adapts standard vision encoders with one pass of self-supervised training. The second measures whether agents can move beyond published physics results, and the third describes an open 560B-parameter model trained across medical reasoning and tool use.</p>
+
+                    <h2>360°-JEPA: Latent Prediction Is All You Need</h2>
+
+                    <p><em>Yao Zhang et al., arXiv, 2026.</em> <a href="https://arxiv.org/abs/2612.22573">arXiv:2612.22573</a></p>
+
+                    <p>A normal vision transformer expects perspective images, while an equirectangular panorama stretches the same scene differently as the camera tilts. The authors use a property that ordinary image pairs lack: rotating a full panorama gives a known one-to-one mapping between viewing rays, without depth estimation or new surfaces entering the view. A student ViT sees a masked, rotated image and learns to predict representations from an exponential-moving-average teacher looking at the complete upright panorama. Targets are either normalized feature vectors (C) or distributions over learned prototypes (P). The predictor and teacher disappear after training, so the deployed encoder keeps its original architecture and compute.</p><p>One pass over 85,000 unlabeled panoramas is the main recipe. On DINOv3-L, rotated Stanford2D3D segmentation rises from 46.08 to 50.95 mIoU with P, while polar retention goes from 19.72 to 46.78. C gives the larger depth gain, from 67.25 to 78.09 on the linear probe, and reaches 50.07 rotated mIoU. The ablation I found most informative separates rotation augmentation from target transport. Rotating student and teacher together helps much less than keeping the teacher upright, and transporting targets at locations already visible to the student supplies most of the tilt robustness: visible-only cross-rotation reaches 46.11 rotated mIoU on V-JEPA 2.1-L, against 43.02 for masked-only and 46.69 for both. This supports the authors' explanation that the loss suppresses feature drift caused by equirectangular warping, rather than only teaching masked-region completion.</p><p>The study also applies one unlabeled pass to MTPano encoders that were already distilled from semantic, depth, and normal teachers. On MTPano-140k, rotated mIoU rises from 46.05 to 51.82, polar mIoU from 15.00 to 40.51, and the depth score from 80.29 to 84.09. Six DINOv3 model sizes provide a separate scaling study. The authors additionally build 360RepBench, with 14 frozen-encoder tracks covering perception, instances, spherical correspondence, and restoration, plus PanoEnhance-10K with 30,000 aligned degraded and clean panorama pairs. The restoration readouts are feature-only, so they test detail retained in tokens rather than performance of a complete image-restoration system.</p>
+
+                    <h3>Relevance</h3>
+
+                    <p>For panoramic work, this offers a relatively light way to adapt an existing foundation encoder without rebuilding it around spherical operators or collecting task pseudo-labels. The unchanged inference cost matters for deployment, and the visible-target controls give a clearer recipe than a generic claim that JEPA works. I would still weigh the benchmark results by task: specialist depth or normal models remain better on their own metrics, and the main gains concern rotation robustness and general-purpose features.</p>
+
+                    <h2>OpenPhysics-Bench: Measuring Autonomous AI Research at the Frontier of Physics</h2>
+
+                    <p><em>Yixiong Chen et al., arXiv, 2026.</em> <a href="https://arxiv.org/abs/2612.18501">arXiv:2612.18501</a></p>
+
+                    <p>OpenPhysics-Bench contains 50 tasks across seven areas of physics. Forty-one ask for progress beyond a frozen literature or public reference; the other nine test reproduction. Scoring runs from a valid submission through matching and beating the reference to a preset advance target, with 20 points normally assigned at the reference and 100 at the target. The checker depends on the problem and can use exact algebra, rigorous interval arithmetic, SAT proofs, Lean 4, or independent numerical recomputation. Agents may use the verifier while working, which makes it both a research instrument and the grader.</p><p>Benchmark construction included review by 43 domain experts and 1,482 verifier regression cases, of which 1,066 were invalid or adversarial submissions. The evaluation covers 20 model and harness combinations and 1,200 runs, normally with six hours, eight CPU cores, and 30 GB of memory per task. Agents beat the reference on 30 of the 41 open problems and reached the advance target on 12. GPT-6.2 Astra has the highest mean full score, 50.9, followed by GPT-6.2 Sol at 46.8 and Claude Fable 5.2 at 45.9. Improvements cluster early: among the leading configurations, 78% of model-task pairs that reliably beat the reference first do so within an hour. Certified computation and proof tasks yield reference improvements more often than construction or optimization, and only 7.3% of optimization evaluations reach the top milestone.</p><p>The runs also produced candidate scientific results, which the authors consolidated and checked separately from the task verifiers. Independent checks confirmed 38 of 45 documented results, and literature comparison classed 35 as new. These include improved lower bounds for 20 quantum error-correcting code table entries, 19 of them new and seven giving optimal distances. Another run constructed five equal positive charges with at least 18 certified nondegenerate equilibria, above Maxwell's conjectured count of 16 for that setting. Interval arithmetic also supplied existence proofs for periodic three-body orbits, while a 134-sphere periodic packing at density 0.2516 was certified strictly jammed on its period lattice and tested supercells. The paper leaves novelty open for one candidate three-body choreography, a useful reminder that a valid certificate and a new scientific claim are separate checks.</p>
+
+                    <h3>Relevance</h3>
+
+                    <p>This changes the evaluation question from whether an agent can answer physics questions to whether it can leave behind evidence that survives recomputation. That makes the benchmark useful for studying research behavior, and the published trajectories show how differently models allocate a fixed budget. The scores remain specific to these 50 tasks, mostly single runs per configuration, and references frozen before evaluation. I would not treat them as a general ranking of scientific competence, but the verified constructions and proofs can be assessed on their own merits.</p>
+
+                    <h2>LingSante-3.1-flash: Pushing the Frontier of Medical Intelligence</h2>
+
+                    <p><em>LingSante Team, arXiv, 2026.</em> <a href="https://arxiv.org/abs/2612.16318">arXiv:2612.16318</a></p>
+
+                    <p>LingSante-3.1-flash is an open-weight hybrid mixture-of-experts model with 560B parameters in total and 25B active per token. Its context window is 1M tokens; the backbone combines 63 KDA layers with nine gated MLA layers and routes each token through eight of 512 experts, plus a shared expert. Training starts with mixed general and medical text, including a curated medical corpus of 2.4T tokens. Midtraining adds diagnostic reasoning paths, case reports, and agent trajectories. Post-training then splits into specialist reinforcement learning for reasoning, clinical behavior, healthcare workflows, and general agent work, followed by multi-teacher on-policy distillation into one student.</p><p>The distillation variant, E-MOPD, keeps positive teacher supervision on successful trajectories for selected tasks but drops negative token-level pressure when the student's valid solution differs from the teacher's wording. Much of the paper is about constructing tasks whose evidence and checks match the behavior being trained. For medical reasoning, the MEDPAR synthesis pipeline uses six guidance families; at a fixed data budget, full guidance gives 59.59% on MedXpertQA-Text, compared with 52.16% without guidance and 50.69% for the base model. Removing reasoning-operation or evidence-structure guidance causes the two largest drops. A repetition-aware length correction reduces mean output length by 21.28% on an internal reasoning set, while clinician-derived rubrics and pairwise length control aim to stop rubric optimization from producing longer answers.</p><p>The healthcare environments test more than a final recommendation. Consultations record which facts the agent obtained before advising, EHR tasks require SQL or Python queries over MIMIC-IV, and workflow sandboxes check orders, explanations, and unresolved steps. On EHR-Complex, fine-tuning lifts overall success from 66.4% to 74.2%, with the released model at 74.4%. Healthcare RL raises full-case Pass@1 from 51.0% after SFT to 58.33% on PhysicianBench and from 25.4% to 27.1% on CHI-Bench. Across the 34-benchmark release table, the model leads on HealthBench Professional at 65.72 and PatientAgentBench at 4.722, but it is well behind the strongest compared systems on MedXpertQA-Text and Terminal-Bench 4.0. Its medical workflow scores are stronger than its relative coding results.</p>
+
+                    <h3>Relevance</h3>
+
+                    <p>For my own work, the useful material is the task construction: decisions are scored against the information available at the time, correct answers with unsupported evidence can be removed from training, and sandbox checks are revised when incomplete work passes. Those ideas transfer to other agent settings. E-MOPD also addresses a specific problem in merging specialist policies without treating every wording difference as an error. The weights make the result inspectable, although the 560B-parameter total puts it outside casual local use, and these benchmarks and simulators do not establish clinical safety.</p>
+
+                    <h2>Final notes</h2>
+
+                    <p>My favorite sections were the controls rather than the headline tables. The visible-ray ablation gives 360°-JEPA a mechanism that can be tested directly. OpenPhysics-Bench separates validity from novelty, and the medical paper repeatedly asks whether an agent obtained the evidence needed for a decision. Those details made the larger claims easier to assess.</p><p>I would be cautious about extending the six-hour physics results to other budgets, since most configurations have one run per task. For LingSante, the simulation and sandbox results measure training progress, not clinical outcomes. The available tasks, trajectories, and model weights leave room for follow-up work on both points.</p>
+
+                    <div class="post-cta">
+                        <p>
+                            <strong>Want to talk through what this week's research means for your own
+                            projects?</strong> I help teams turn state-of-the-art machine learning into
+                            working systems.
+                        </p>
+                        <a href="https://app.youform.com/forms/iegl3uw3" class="btn btn-primary" target="_blank" rel="noopener">Get in touch</a>
+                    </div>
+
+                    <a href="/blog/" class="back-link">All posts</a>
+                </div>
+            </article>
+        </main>
+
+        <footer id="footer">
+            <p>&copy; 2022&ndash;2026 Rudy van den Brink. All rights reserved.</p>
+            <nav class="footer-nav" aria-label="Footer">
+                <a href="/blog/">Blog</a>
+                <a href="/publications/">Publications</a>
+            </nav>
+        </footer>
+
+    </div>
+
+    <script src="/static/js/blog.js"></script>
+</body>
+</html>
