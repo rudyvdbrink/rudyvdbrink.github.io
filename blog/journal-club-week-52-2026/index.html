@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Journal club on WebsiteBench, 3DGameAgentBench, and MemoraX W1: agent reconstruction, changing requirements, and learned memory writing.">
+    <meta name="keywords" content="machine learning, coding agents, WebsiteBench, 3DGameAgentBench, agent evaluation, long-term memory, memory writers, reinforcement learning">
+    <meta name="author" content="Rudy van den Brink">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://www.brinkdatascience.com/blog/journal-club-week-52-2026/">
+
+    <meta property="og:title" content="Journal Club Week 52, 2026">
+    <meta property="og:description" content="Journal club on WebsiteBench, 3DGameAgentBench, and MemoraX W1: agent reconstruction, changing requirements, and learned memory writing.">
+    <meta property="og:image" content="https://raw.githubusercontent.com/rudyvdbrink/rudyvdbrink.github.io/refs/heads/main/static/images/logo.png">
+    <meta property="og:url" content="https://www.brinkdatascience.com/blog/journal-club-week-52-2026/">
+    <meta property="og:type" content="article">
+
+    <title>Journal Club Week 52, 2026 — Brink Data Science</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,700;1,400;1,700&family=Manrope:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="/static/css/global.css">
+    <link rel="stylesheet" href="/static/css/blog.css">
+    <link rel="icon" href="/static/images/logo_gray.png" type="image/png">
+
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-QK4YEWQVJJ"></script>
+    <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-QK4YEWQVJJ');
+    </script>
+
+    <!-- Structured Data -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BlogPosting",
+      "headline": "Journal Club Week 52, 2026",
+      "description": "Journal club on WebsiteBench, 3DGameAgentBench, and MemoraX W1: agent reconstruction, changing requirements, and learned memory writing.",
+      "author": {
+        "@type": "Person",
+        "name": "Rudy van den Brink"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "Brink Data Science",
+        "url": "https://www.brinkdatascience.com"
+      },
+      "datePublished": "2026-12-27",
+      "mainEntityOfPage": "https://www.brinkdatascience.com/blog/journal-club-week-52-2026/"
+    }
+    </script>
+</head>
+
+<body>
+    <div class="page-content">
+
+        <header id="banner">
+            <a href="/" class="wordmark" aria-label="Brink Data Science — home">
+                <span class="wordmark-brink">Brink</span>
+                <span class="wordmark-node" aria-hidden="true"></span>
+                <span class="wordmark-rest">Data Science</span>
+            </a>
+            <nav aria-label="Primary">
+                <a href="/#home" class="nav-link">Home</a>
+                <a href="/#portfolio" class="nav-link">Work</a>
+                <a href="/#contact" class="nav-link">Contact</a>
+                <a href="/blog/" class="nav-link active">Blog</a>
+                <a href="/publications/" class="nav-link">Publications</a>
+            </nav>
+            <a href="https://github.com/rudyvdbrink" target="_blank" rel="noopener" class="github-link" aria-label="GitHub">
+                <img src="/static/images/github_logo.png" alt="" class="github-logo">
+            </a>
+        </header>
+
+        <main class="blog-main">
+            <article class="post">
+                <div class="post-head">
+                    <p class="eyebrow">Journal club</p>
+                    <h1 class="post-title">Journal club <em>week 52</em>, 2026.</h1>
+                    <p class="post-meta">
+                        <span>December 27, 2026</span>
+                        <span class="meta-sep">/</span>
+                        <span>Rudy van den Brink</span>
+                        <span class="meta-sep">/</span>
+                        <span>~6 min read</span>
+                    </p>
+                </div>
+
+                <div class="prose">
+                    <p>This week has two benchmarks that put coding agents inside running applications. WebsiteBench gives an agent browser access to a reference website and asks for a working offline reconstruction without source code. 3DGameAgentBench follows 3D games through successive requests and tests the requirements that remain in force as each game changes.</p><p>The third paper studies the memory-writing step for long-term agents. It trains dedicated writers instead of relying only on prompts, then measures answer quality alongside the number of tokens written to memory.</p>
+
+                    <h2>WebsiteBench: Can AI Agents Rebuild Websites Through Browser Exploration?</h2>
+
+                    <p><em>Yuxuan Zhang et al., arXiv, 2026.</em> <a href="https://arxiv.org/abs/2612.39766">arXiv:2612.39766</a></p>
+
+                    <p>The task is black-box reconstruction of a full application. An agent receives a locally hosted reference site, browser access, and 16 hours to produce an offline clone. It can revisit the site while coding, but source files, HTML exports, stylesheets, JavaScript, and API responses are blocked. The corpus contains 70 expert-built sites across nine categories, with local substitutes for email and payments. The hidden suite contains 46,916 tests covering direct requests, multi-step browser workflows, visual regions, and runtime behavior after compilation and restart.</p><p>Overall test-pooled scores run from 7.3% for Qwen3.8-Max to 26.1% for Claude Opus 5.5. Opus 5.5 passes 71.2% of Request tests but 21.8% of Browser tests, which make up 84.8% of the suite. The largest token budget does not close that gap: Opus 5.5 averages 1,095.6M tokens per task, eight times GPT-6.1 Sol's 136.5M, for a 5.9-point overall gain. GPT-6.1 Sol scores 20.2% overall.</p><p>The trajectories show three distinct problems: agents leave stateful paths unexplored, they often do not implement behavior they did observe, and many stop hours before the budget. Across manifest-aligned runs, 89.7% of stateful workflows an agent interacted with still fail in the submitted code. Giving Grok 4.6 expert exploration traces on 18 sites raises its unweighted mean from 2.8% to 9.8%, mostly by turning zero-score, unlaunchable submissions into runnable ones. Six of eight models have median runtimes below five hours. One Lowe's case study with an exit hook and persistence checks runs 10.9 hours instead of 1.0 and scores 31.2% instead of zero; that single case does not establish a general effect.</p>
+
+                    <h3>Relevance</h3>
+
+                    <p>I find this benchmark useful because it separates seeing an interface from reconstructing the system behind it. Screenshot-to-code and task-completion scores can both look healthy while the application loses orders, bookings, or account state. The human-trace experiment also gives future work a way to study exploration and implementation separately.</p>
+
+                    <h2>3DGameAgentBench: Evaluating Coding Agents under Changing Game Requirements</h2>
+
+                    <p><em>Yuanhang Xiao et al., arXiv, 2026.</em> <a href="https://arxiv.org/abs/2612.41291">arXiv:2612.41291</a></p>
+
+                    <p>The benchmark covers 65 browser-based games, 529 user requests, and 25 model-harness configurations, producing 1,625 delivered builds. Each game starts from Three.js, stays in the same workspace for 5 to 11 requests (median nine), and has a build saved after every turn. Requirements are versioned, so a revision changes the expected test result and a withdrawn feature can be checked for continued absence. The delivery evaluation uses 580 final-turn tests and 491 earlier-turn tests, 1,071 in total. Tests drive the running game through native browser input and inspect state and rendered output, with unresolved verdicts when the evidence is insufficient.</p><p>Including older requirements changes the leader. GPT-6.3-Astra scores 68.27 overall against GPT-6.2-Astra's 67.75, but trails 53.28 to 55.13 on final-turn Module Score; its 0.52-point overall lead is sensitive to game selection. Among 1,525 builds with both suites, 53 pass every final-turn test. Of those, 25 fail at least one earlier test and 12 have unresolved earlier verdicts. These 53 deliveries come from only ten games and face a median of two final-turn tests, compared with nine across all 1,525. One example is a readable start overlay with a scene moving behind it before the player presses Enter.</p><p>Replay gives a more restrained picture of regressions. Of 20 model-test pairs selected for replay, 18 fail at every checkpoint, one passes throughout, and one stays unresolved, so none confirms a regression. Across 19 rule changes, 72 of 76 trajectories pass the revised test when it takes effect, and those 72 pass every later check. Intermediate builds still add information: among 2,417 traces with passing endpoints and a build in between, 196 have an intermediate failure, and a midpoint check catches 84. In a separate adjacent-edit study, 38 of 1,053 builds that pass selected new tests fail an earlier one.</p>
+
+                    <h3>Relevance</h3>
+
+                    <p>This is the kind of evaluation I want for iterative coding: a saved artifact after every turn, tests whose expectations follow the request history, and a distinction between a feature that never worked and one that later broke. The results caution against treating a clean final-turn run as evidence that older features still work. They also show why replay in comparable game states is necessary before calling a changed verdict a regression.</p>
+
+                    <h2>Learning What to Remember: Dedicated Memory Writers for Long-Term AI Agents</h2>
+
+                    <p><em>Heng You et al., arXiv, 2026.</em> <a href="https://arxiv.org/abs/2612.37536">arXiv:2612.37536</a></p>
+
+                    <p>Long-term agent memory depends on a writing step that decides what to extract from interaction history and how to serialize it. The authors argue that prompting a general-purpose LLM makes it hard to control completeness, structure, and output cost together. Their MemoraX W1 family starts from Qwen3.5-9B and writes memories in a five-field format designed to keep entries structured and traceable. A content-driven, multi-route data pipeline supplies supervision for fine-tuning. Two reinforcement learning phases then use a reward that combines answer quality with a length penalty: the first produces Quality Writer, and the second continues from it with stronger length pressure to produce Efficient Writer.</p><p>The authors report that Efficient Writer reduces serialized memory tokens by 52.1% relative to Quality Writer on three internal monitoring sets, counting valid outputs, while mean offline QA drops by 3.13 points. The answer model and judge stay fixed during evaluation, which covers the private MemoraX-MemBench and eight public benchmarks through EvalFramework. In each setting, the best score comes from a memory system using one of the two writers. A final offline experiment combines directional preference optimization with dual-teacher distillation, allowing a system prompt to select Quality or Efficient behavior in one dense model.</p>
+
+                    <h3>Relevance</h3>
+
+                    <p>Memory writing is often treated as a prompt template, but this work makes it a trained component with its own quality and cost measurements. Holding the answer model and judge fixed is a sensible way to compare writers, and the two operating points make the storage trade-off explicit. A single model with prompt-selected modes could also simplify systems that need higher-quality writes for some interactions and shorter routine writes for others.</p>
+
+                    <h2>Final notes</h2>
+
+                    <p>The two benchmark papers make me wary of treating a delivered artifact as the whole evaluation. Saved builds, restart checks, and tests for older requirements reveal problems that a final demo hides. They also show why a defect should be traced before calling it a regression.</p><p>The memory paper leaves me with a measurement question at a smaller scale: what should an agent write down, and what does that choice cost later? Training the writer directly, with the answer model held fixed, gives that question a useful experimental setup.</p>
+
+                    <div class="post-cta">
+                        <p>
+                            <strong>Want to talk through what this week's research means for your own
+                            projects?</strong> I help teams turn state-of-the-art machine learning into
+                            working systems.
+                        </p>
+                        <a href="https://app.youform.com/forms/iegl3uw3" class="btn btn-primary" target="_blank" rel="noopener">Get in touch</a>
+                    </div>
+
+                    <a href="/blog/" class="back-link">All posts</a>
+                </div>
+            </article>
+        </main>
+
+        <footer id="footer">
+            <p>&copy; 2022&ndash;2026 Rudy van den Brink. All rights reserved.</p>
+            <nav class="footer-nav" aria-label="Footer">
+                <a href="/blog/">Blog</a>
+                <a href="/publications/">Publications</a>
+            </nav>
+        </footer>
+
+    </div>
+
+    <script src="/static/js/blog.js"></script>
+</body>
+</html>
